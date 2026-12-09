@@ -49,4 +49,14 @@ React 19 + Vite 8 (JavaScript/JSX), Tailwind CSS 4, React Router 8, Axios, ESLin
 
 ## Current scope
 
-Issue #1 (shared foundation) is set up. No business module is implemented yet.
+Issue #1 (shared foundation) and Issue #2 (Module 1, accounts) are implemented. Shared pieces other modules should reuse:
+
+- `useAuth()` from `src/hooks/useAuth.js` (signed-in user, role, logout) and `RequireRole` for route guards.
+- `src/services/api.js` handles tokens and refresh; never store tokens yourself.
+- Login before checkout: link to `/login?next=/checkout` (only relative paths are followed).
+- `useBusinessInfo()` (`src/features/accounts/hooks`) for the public business name, contacts and policies. If another module needs it, ask Member 1 to move it to shared code instead of importing across modules.
+- Integration slots waiting for other modules: `/account/orders` (M4), `/account/requests` (M5), owner routes in `src/routes/router.jsx` (`OWNER_SLOTS`), A14 delivery tab (M8), A14 payment tab (M7), A15 data export (M8). Replace the slot with your screen; keep the path.
+
+## Permanent development workflow
+
+Follow the workflow in the parent folder's AGENTS.md ("Permanent development workflow"). In short: inspect before building, keep to your module, work on the module branch synced with `dev`, never force/reset/delete branches, never commit, push, merge, close issues or deploy without the user's approval, run lint and build, never expose secrets or store tokens in localStorage, and update `DEVELOPMENT_PROGRESS.md` and the integration contracts after every task.

@@ -3,5 +3,22 @@ export const PATHS = Object.freeze({
   HOME: '/',
   SETUP: '/setup',
   SIGN_IN_PENDING: '/sign-in',
+  // Accounts (Module 1)
+  LOGIN: '/login',
+  REGISTER: '/register',
+  VERIFY_PHONE: '/verify-phone',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  CONTACT: '/contact',
+  ACCOUNT: '/account',
+  ACCOUNT_PROFILE: '/account/profile',
+  ACCOUNT_ADDRESSES: '/account/addresses',
+  ACCOUNT_PASSWORD: '/account/password',
+  ACCOUNT_ORDERS: '/account/orders', // integration slot: Module 4 (order history)
+  ACCOUNT_REQUESTS: '/account/requests', // integration slot: Module 5 (custom quotations)
+  // Owner
   OWNER_ROOT: '/owner',
+  OWNER_LOGIN: '/owner/login',
+  OWNER_SETTINGS: '/owner/settings',
+  OWNER_BACKUPS: '/owner/data',
 })

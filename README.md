@@ -61,4 +61,27 @@ Team conventions (API, errors, money, dates, Git): [docs/CONVENTIONS.md](docs/CO
 
 ## Current status
 
-Shared foundation only (Issue #1). Business screens are built by each module's owner in Issues #2 to #9. Sign-in does not exist yet, so `/owner` routes always redirect to a placeholder.
+Shared foundation (Issue #1) and Module 1, Accounts, Security and Platform (Issue #2), are implemented. Other business screens are built by each module's owner in Issues #3 to #9 and currently show an honest "Provided by Module N" slot.
+
+## Accounts and sign-in (Module 1)
+
+| Path | Screen (Figma) | Access |
+|---|---|---|
+| `/login` | C13 Customer Login (`?next=/checkout` for checkout sign-in) | public |
+| `/register`, `/verify-phone` | C14 Registration and Phone Verification | public / customer |
+| `/forgot-password`, `/reset-password#token=...` | C15 Password Recovery | public |
+| `/contact` | C12 Contact and Policies | public |
+| `/account`, `/account/profile`, `/account/addresses`, `/account/password` | C16 My Account | customer |
+| `/account/orders`, `/account/requests` | slots for Module 4 and Module 5 | customer |
+| `/owner/login` | A01 Owner Login | public |
+| `/owner/settings` | A14 Settings and Policies (delivery tab: Module 8 slot, payment tab: Module 7 slot) | owner |
+| `/owner/data` | A15 Data and Backup Management (data export: Module 8 slot) | owner |
+
+How sign-in works in the browser:
+
+- The access token is kept **in memory only** (`src/services/api.js`). It is never written to localStorage or sessionStorage.
+- The refresh token is an HttpOnly cookie set by the backend; JavaScript cannot read it. On page load `AuthProvider` calls `POST /auth/refresh` to restore the session.
+- On a 401 the client refreshes once (single request even when many calls fail together) and retries. If refresh fails the user is signed out and the sign-in page explains that the session ended.
+- Requests send `withCredentials` and `X-Requested-With`; the backend rejects refresh/logout without them (CSRF protection). The frontend origin must be listed in the backend `CORS_ALLOWED_ORIGINS`.
+- Guests can browse without signing in. Only `/account/*`, `/verify-phone` and `/owner/*` are protected (`src/routes/RequireRole.jsx`); the backend still enforces every permission.
+- Use `useAuth()` (`src/hooks/useAuth.js`) for `status`, `user`, `login`, `logout`.

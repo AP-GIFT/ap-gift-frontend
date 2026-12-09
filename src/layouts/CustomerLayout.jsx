@@ -1,34 +1,148 @@
-import { Link, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { ROLES } from '../constants/roles.js'
 import { PATHS } from '../constants/routes.js'
+import { useBusinessInfo } from '../features/accounts/hooks/useBusinessInfo.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { cn } from '../utils/cn.js'
+import { formatPhone } from '../utils/phone.js'
 
 /**
- * Customer site shell (responsive, mobile first: 390px and 1440px reference frames).
- * Navigation items are added by the modules that own them (catalog, cart, accounts).
+ * Customer site shell (Figma 02/03 Customer pages, 390px and 1440px reference frames).
+ * Guests can browse; account links change with the session. Catalog (Module 2), cart
+ * (Module 3), order tracking (Module 8) add their navigation entries to MAIN_NAV.
  */
+const MAIN_NAV = [
+  // Module 2: { to: '/products', label: 'Browse all gifts' }, ...
+  // Module 3: { to: '/gift-box', label: 'Build a Gift Box' },
+  // Module 8: { to: '/tracking', label: 'Order Tracking' },
+  { to: PATHS.CONTACT, label: 'Contact / WhatsApp' },
+]
+
+function Logo() {
+  return (
+    <Link to={PATHS.HOME} className="flex flex-col leading-none" aria-label="AP Gift and Teddy Bears home">
+      <span className="font-display text-2xl text-rose">AP Gift</span>
+      <span className="mt-1 text-[0.625rem] font-semibold tracking-wide text-ink">AND TEDDY BEARS</span>
+    </Link>
+  )
+}
+
+function AccountLinks() {
+  const { status, user, logout } = useAuth()
+  const navigate = useNavigate()
+  if (status === 'loading') return <span className="text-small text-muted">…</span>
+  if (status !== 'authenticated') {
+    return (
+      <>
+        <NavLink to={PATHS.LOGIN} className="text-small text-ink hover:text-rose">
+          Login
+        </NavLink>
+        <NavLink to={PATHS.REGISTER} className="text-small text-rose hover:underline">
+          Register
+        </NavLink>
+      </>
+    )
+  }
+  return (
+    <>
+      <NavLink
+        to={user.role === ROLES.OWNER ? PATHS.OWNER_ROOT : PATHS.ACCOUNT}
+        className="text-small text-ink hover:text-rose"
+      >
+        {user.role === ROLES.OWNER ? 'Owner workspace' : 'My account'}
+      </NavLink>
+      <button
+        type="button"
+        className="text-small text-rose hover:underline"
+        onClick={async () => {
+          await logout()
+          navigate(PATHS.HOME)
+        }}
+      >
+        Logout
+      </button>
+    </>
+  )
+}
+
+function Footer() {
+  const { data } = useBusinessInfo()
+  return (
+    <footer className="bg-ink text-white">
+      <div className="mx-auto grid w-full max-w-desktop gap-8 px-4 py-12 md:grid-cols-4 md:px-8">
+        <div>
+          <p className="font-display text-xl">{data?.businessName ?? 'AP Gift and Teddy Bears'}</p>
+          <p className="mt-3 text-small text-white/80">
+            {data?.description ?? 'Little gestures. Lasting memories.'}
+          </p>
+        </div>
+        <div>
+          <p className="text-label">Explore</p>
+          <ul className="mt-3 flex flex-col gap-2 text-small text-white/80">
+            <li>
+              <Link to={PATHS.HOME}>Shop all gifts</Link>
+            </li>
+            <li>
+              <Link to={PATHS.LOGIN}>Login / Register</Link>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <p className="text-label">Need a hand?</p>
+          <ul className="mt-3 flex flex-col gap-2 text-small text-white/80">
+            <li>
+              <Link to={PATHS.CONTACT}>Contact and policies</Link>
+            </li>
+            {data?.contactPhone && <li>{formatPhone(data.contactPhone)}</li>}
+            {data?.whatsappNumber && <li>WhatsApp {formatPhone(data.whatsappNumber)}</li>}
+          </ul>
+        </div>
+        <div>
+          <p className="text-label">Visit</p>
+          <p className="mt-3 text-small text-white/80">{data?.shopAddress ?? 'Maho, Sri Lanka'}</p>
+        </div>
+      </div>
+      <p className="mx-auto w-full max-w-desktop px-4 pb-8 text-caption text-white/60 md:px-8">
+        © {new Date().getFullYear()} AP Gift and Teddy Bears. All rights reserved.
+      </p>
+    </footer>
+  )
+}
+
 export default function CustomerLayout() {
   return (
     <div className="flex min-h-dvh flex-col bg-cream">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-4">
         Skip to content
       </a>
+      <div className="bg-rose py-2 text-center text-caption text-white">Thoughtful gifting • Minimum 3 working days</div>
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 w-full max-w-desktop items-center justify-between px-4 md:px-8">
-          <Link to={PATHS.HOME} className="font-display text-xl font-bold text-rose">
-            AP Gift and Teddy Bears
-          </Link>
-          <nav aria-label="Main" className="text-small text-muted">
-            {/* Module navigation goes here */}
-          </nav>
+        <div className="mx-auto flex min-h-20 w-full max-w-desktop flex-wrap items-center justify-between gap-4 px-4 py-3 md:px-8">
+          <Logo />
+          <div className="flex items-center gap-5">
+            <AccountLinks />
+            {/* Module 3 adds the cart button here. */}
+          </div>
         </div>
+        <nav aria-label="Main" className="mx-auto w-full max-w-desktop overflow-x-auto px-4 md:px-8">
+          <ul className="flex min-h-12 items-center gap-8 text-small text-ink">
+            {MAIN_NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  className={({ isActive }) => cn('whitespace-nowrap hover:text-rose', isActive && 'text-rose')}
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
       <main id="main" className="mx-auto w-full max-w-desktop flex-1 px-4 py-8 md:px-8 md:py-12">
         <Outlet />
       </main>
-      <footer className="border-t border-border bg-surface">
-        <div className="mx-auto w-full max-w-desktop px-4 py-6 text-caption text-muted md:px-8">
-          AP Gift and Teddy Bears, Maho, Sri Lanka
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
