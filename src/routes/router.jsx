@@ -14,11 +14,17 @@ import PersonalInfoPage from '../features/accounts/pages/PersonalInfoPage.jsx'
 import RegisterPage from '../features/accounts/pages/RegisterPage.jsx'
 import ResetPasswordPage from '../features/accounts/pages/ResetPasswordPage.jsx'
 import VerifyPhonePage from '../features/accounts/pages/VerifyPhonePage.jsx'
+import CatalogPage from '../features/catalog/pages/CatalogPage.jsx'
+import HomePage from '../features/catalog/pages/HomePage.jsx'
+import ProductDetailPage from '../features/catalog/pages/ProductDetailPage.jsx'
+import OwnerCategoriesPage from '../features/catalog/owner/OwnerCategoriesPage.jsx'
+import OwnerDashboardPage from '../features/catalog/owner/OwnerDashboardPage.jsx'
+import OwnerProductsPage from '../features/catalog/owner/OwnerProductsPage.jsx'
+import ProductEditorPage from '../features/catalog/owner/ProductEditorPage.jsx'
 import CustomerLayout from '../layouts/CustomerLayout.jsx'
 import OwnerLayout from '../layouts/OwnerLayout.jsx'
 import IntegrationSlotPage from '../pages/IntegrationSlotPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
-import PlaceholderPage from '../pages/PlaceholderPage.jsx'
 import SetupPage from '../pages/SetupPage.jsx'
 import SignInPendingPage from '../pages/SignInPendingPage.jsx'
 import RequireRole from './RequireRole.jsx'
@@ -26,7 +32,6 @@ import RequireRole from './RequireRole.jsx'
 /** Owner screens that other modules build. Each route shows an honest integration slot until then. */
 const OWNER_SLOTS = [
   { path: 'orders', title: 'Orders', module: 'Module 4 (Checkout and Order Management)' },
-  { path: 'products', title: 'Products and Categories', module: 'Module 2 (Product Catalog)' },
   { path: 'inventory', title: 'Inventory', module: 'Module 6 (Inventory, Purchases and Suppliers)' },
   { path: 'purchases', title: 'Purchases and Suppliers', module: 'Module 6 (Inventory, Purchases and Suppliers)' },
   { path: 'jobs', title: 'Customization and Outsourced Jobs', module: 'Module 5 (Custom Quotations and Outsourced Jobs)' },
@@ -49,7 +54,10 @@ export const router = createBrowserRouter([
     path: '/',
     element: <CustomerLayout />,
     children: [
-      { index: true, element: <PlaceholderPage title="Customer site" /> },
+      { index: true, element: <HomePage /> },
+      { path: 'products', element: <CatalogPage /> },
+      { path: 'search', element: <CatalogPage /> },
+      { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'setup', element: <SetupPage /> },
       { path: 'sign-in', element: <SignInPendingPage /> },
       { path: 'login', element: <LoginPage /> },
@@ -94,7 +102,11 @@ export const router = createBrowserRouter([
       {
         element: <OwnerLayout />,
         children: [
-          { index: true, element: <IntegrationSlotPage title="Owner Dashboard" module="Module 2 (Product Catalog and Owner Overview)" /> },
+          { index: true, element: <OwnerDashboardPage /> },
+          { path: 'products', element: <OwnerProductsPage /> },
+          { path: 'products/new', element: <ProductEditorPage /> },
+          { path: 'products/categories', element: <OwnerCategoriesPage /> },
+          { path: 'products/:id', element: <ProductEditorPage /> },
           { path: 'settings', element: <OwnerSettingsPage /> },
           { path: 'data', element: <OwnerDataPage /> },
           ...OWNER_SLOTS.map(({ path, title, module }) => ({

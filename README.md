@@ -61,7 +61,7 @@ Team conventions (API, errors, money, dates, Git): [docs/CONVENTIONS.md](docs/CO
 
 ## Current status
 
-Shared foundation (Issue #1) and Module 1, Accounts, Security and Platform (Issue #2), are implemented. Other business screens are built by each module's owner in Issues #3 to #9 and currently show an honest "Provided by Module N" slot.
+Shared foundation (Issue #1), Module 1, Accounts, Security and Platform (Issue #2), and Module 2, Product Catalog and Owner Overview (Issue #3: homepage, catalog and search, product details, owner dashboard, products and categories), are implemented. Other business screens are built by each module's owner in Issues #4 to #9 and currently show an honest "Provided by Module N" slot.
 
 ## Accounts and sign-in (Module 1)
 
