@@ -34,11 +34,16 @@ import OwnerDesignDetailPage from '../features/personalization/owner/OwnerDesign
 import OwnerDesignsPage from '../features/personalization/owner/OwnerDesignsPage.jsx'
 import BulkInquiryPage from '../features/personalization/pages/BulkInquiryPage.jsx'
 import CartPage from '../features/personalization/pages/CartPage.jsx'
-import CheckoutDraftPage from '../features/personalization/pages/CheckoutDraftPage.jsx'
 import DesignReviewPage from '../features/personalization/pages/DesignReviewPage.jsx'
 import GiftBoxBuilderPage from '../features/personalization/pages/GiftBoxBuilderPage.jsx'
 import MyDesignsPage from '../features/personalization/pages/MyDesignsPage.jsx'
 import SpecialRequestPage from '../features/personalization/pages/SpecialRequestPage.jsx'
+import CheckoutPage from '../features/orders/pages/CheckoutPage.jsx'
+import MyOrdersPage from '../features/orders/pages/MyOrdersPage.jsx'
+import OrderConfirmationPage from '../features/orders/pages/OrderConfirmationPage.jsx'
+import OrderDetailsPage from '../features/orders/pages/OrderDetailsPage.jsx'
+import OwnerOrderDetailPage from '../features/orders/owner/OwnerOrderDetailPage.jsx'
+import OwnerOrdersPage from '../features/orders/owner/OwnerOrdersPage.jsx'
 import IntegrationSlotPage from '../pages/IntegrationSlotPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 import SetupPage from '../pages/SetupPage.jsx'
@@ -47,7 +52,6 @@ import RequireRole from './RequireRole.jsx'
 
 /** Owner screens that other modules build. Each route shows an honest integration slot until then. */
 const OWNER_SLOTS = [
-  { path: 'orders', title: 'Orders', module: 'Module 4 (Checkout and Order Management)' },
   { path: 'jobs', title: 'Customization and Outsourced Jobs', module: 'Module 5 (Custom Quotations and Outsourced Jobs)' },
   { path: 'payments', title: 'Payments', module: 'Module 7 (Payments, Expenses and Costing)' },
   { path: 'delivery', title: 'Delivery Management', module: 'Module 8 (Delivery, Tracking and Reporting)' },
@@ -89,7 +93,8 @@ export const router = createBrowserRouter([
         element: <RequireRole role={ROLES.CUSTOMER} />,
         children: [
           { path: 'verify-phone', element: <VerifyPhonePage /> },
-          { path: 'checkout', element: <CheckoutDraftPage /> },
+          { path: 'checkout', element: <CheckoutPage /> },
+          { path: 'checkout/confirmation', element: <OrderConfirmationPage /> },
           {
             path: 'account',
             element: <AccountLayout />,
@@ -100,11 +105,8 @@ export const router = createBrowserRouter([
               { path: 'password', element: <ChangePasswordPage /> },
               { path: 'designs', element: <MyDesignsPage /> },
               { path: 'designs/:id', element: <DesignReviewPage /> },
-              {
-                path: 'orders',
-                element: <IntegrationSlotPage title="My Orders" module="Module 4 (Checkout and Order Management)"
-                  description="Your order history and tracking will appear here once the orders module is released." />,
-              },
+              { path: 'orders', element: <MyOrdersPage /> },
+              { path: 'orders/:reference', element: <OrderDetailsPage /> },
               {
                 path: 'requests',
                 element: <IntegrationSlotPage title="Custom Requests" module="Module 5 (Custom Quotations)"
@@ -132,6 +134,8 @@ export const router = createBrowserRouter([
           { path: 'products/new', element: <ProductEditorPage /> },
           { path: 'products/categories', element: <OwnerCategoriesPage /> },
           { path: 'products/:id', element: <ProductEditorPage /> },
+          { path: 'orders', element: <OwnerOrdersPage /> },
+          { path: 'orders/:reference', element: <OwnerOrderDetailPage /> },
           { path: 'inventory', element: <OwnerInventoryPage /> },
           { path: 'purchases', element: <OwnerPurchasesPage /> },
           { path: 'purchases/new', element: <PurchaseEditorPage /> },
