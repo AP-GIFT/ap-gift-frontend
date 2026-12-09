@@ -22,6 +22,7 @@ const OWNER_NAV = [
       { to: '/owner/inventory', label: 'Inventory' },
       { to: '/owner/purchases', label: 'Purchases and Suppliers' },
       { to: '/owner/jobs', label: 'Customization and Outsourced Jobs' },
+      { to: PATHS.OWNER_DESIGNS, label: 'Design Approvals' },
       { to: '/owner/payments', label: 'Payments' },
       { to: '/owner/delivery', label: 'Delivery Management' },
       { to: '/owner/expenses', label: 'Expenses' },

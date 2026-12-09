@@ -29,6 +29,16 @@ import PurchaseEditorPage from '../features/inventory/pages/PurchaseEditorPage.j
 import SupplierDetailPage from '../features/inventory/pages/SupplierDetailPage.jsx'
 import CustomerLayout from '../layouts/CustomerLayout.jsx'
 import OwnerLayout from '../layouts/OwnerLayout.jsx'
+import '../features/personalization/index.js'
+import OwnerDesignDetailPage from '../features/personalization/owner/OwnerDesignDetailPage.jsx'
+import OwnerDesignsPage from '../features/personalization/owner/OwnerDesignsPage.jsx'
+import BulkInquiryPage from '../features/personalization/pages/BulkInquiryPage.jsx'
+import CartPage from '../features/personalization/pages/CartPage.jsx'
+import CheckoutDraftPage from '../features/personalization/pages/CheckoutDraftPage.jsx'
+import DesignReviewPage from '../features/personalization/pages/DesignReviewPage.jsx'
+import GiftBoxBuilderPage from '../features/personalization/pages/GiftBoxBuilderPage.jsx'
+import MyDesignsPage from '../features/personalization/pages/MyDesignsPage.jsx'
+import SpecialRequestPage from '../features/personalization/pages/SpecialRequestPage.jsx'
 import IntegrationSlotPage from '../pages/IntegrationSlotPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 import SetupPage from '../pages/SetupPage.jsx'
@@ -69,10 +79,17 @@ export const router = createBrowserRouter([
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'contact', element: <ContactPoliciesPage /> },
+      { path: 'cart', element: <CartPage /> },
+      { path: 'gift-box', element: <GiftBoxBuilderPage step="choose" /> },
+      { path: 'gift-box/personalize', element: <GiftBoxBuilderPage step="personalize" /> },
+      { path: 'gift-box/review', element: <GiftBoxBuilderPage step="review" /> },
+      { path: 'gift-box/special-request', element: <SpecialRequestPage /> },
+      { path: 'bulk-inquiry', element: <BulkInquiryPage /> },
       {
         element: <RequireRole role={ROLES.CUSTOMER} />,
         children: [
           { path: 'verify-phone', element: <VerifyPhonePage /> },
+          { path: 'checkout', element: <CheckoutDraftPage /> },
           {
             path: 'account',
             element: <AccountLayout />,
@@ -81,6 +98,8 @@ export const router = createBrowserRouter([
               { path: 'profile', element: <PersonalInfoPage /> },
               { path: 'addresses', element: <AddressesPage /> },
               { path: 'password', element: <ChangePasswordPage /> },
+              { path: 'designs', element: <MyDesignsPage /> },
+              { path: 'designs/:id', element: <DesignReviewPage /> },
               {
                 path: 'orders',
                 element: <IntegrationSlotPage title="My Orders" module="Module 4 (Checkout and Order Management)"
@@ -108,6 +127,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <OwnerDashboardPage /> },
           { path: 'products', element: <OwnerProductsPage /> },
+          { path: 'designs', element: <OwnerDesignsPage /> },
+          { path: 'designs/:id', element: <OwnerDesignDetailPage /> },
           { path: 'products/new', element: <ProductEditorPage /> },
           { path: 'products/categories', element: <OwnerCategoriesPage /> },
           { path: 'products/:id', element: <ProductEditorPage /> },

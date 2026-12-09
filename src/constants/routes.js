@@ -21,6 +21,13 @@ export const PATHS = Object.freeze({
   SEARCH: '/search',
   OWNER_PRODUCTS: '/owner/products',
   OWNER_CATEGORIES: '/owner/products/categories',
+  // Cart and personalization (Module 3)
+  CART: '/cart',
+  GIFT_BOX: '/gift-box',
+  BULK_INQUIRY: '/bulk-inquiry',
+  CHECKOUT: '/checkout',
+  ACCOUNT_DESIGNS: '/account/designs',
+  OWNER_DESIGNS: '/owner/designs',
   // Owner
   OWNER_ROOT: '/owner',
   OWNER_LOGIN: '/owner/login',

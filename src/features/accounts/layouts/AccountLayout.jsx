@@ -9,6 +9,7 @@ const ACCOUNT_NAV = [
   { to: PATHS.ACCOUNT_PROFILE, label: 'Personal Information' },
   { to: PATHS.ACCOUNT_ADDRESSES, label: 'Saved Addresses' },
   { to: PATHS.ACCOUNT_PASSWORD, label: 'Change Password' },
+  { to: PATHS.ACCOUNT_DESIGNS, label: 'Design Approvals' }, // Module 3
   { to: PATHS.ACCOUNT_ORDERS, label: 'My Orders' }, // Module 4 slot
   { to: PATHS.ACCOUNT_REQUESTS, label: 'Custom Requests' }, // Module 5 slot (custom quotations)
 ]
