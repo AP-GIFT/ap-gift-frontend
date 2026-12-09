@@ -1,16 +1,26 @@
 # accounts: Accounts, Security and Platform
 
-Owner: Member 1 (GitHub Issue #2). Not implemented yet.
-
-Suggested layout once work starts:
+Owner: Member 1 (GitHub Issue #2). Implemented in Module 1.
 
 ```text
 accounts/
-  api/         calls to the backend through src/services/api.js
-  components/  components used only by this module
-  pages/       routed screens (register them in src/routes/router.jsx)
-  hooks/
-  utils/
+  api/         authApi (login, register, refresh, logout, password reset), accountApi (/me, sessions,
+               phone verification, addresses), businessApi (public info, owner settings, policies, logo),
+               backupApi (owner backups)
+  components/  PageHeader, ProfileForm, ChangePasswordForm, SessionsList, AddressForm,
+               BusinessProfileForm, PoliciesManager, DevDeliveryNotice
+  constants/   Sri Lankan districts
+  hooks/       useBusinessInfo (cached public business info; invalidateBusinessInfo after owner edits)
+  layouts/     AccountLayout (C16 side navigation)
+  pages/       C12-C16 customer screens, A01 owner login, A14 settings, A15 backups
+  utils/       API error helpers, safe return-path helper
 ```
 
-Use shared UI from `src/components/ui` and tokens from `src/styles/tokens.css`. Do not import from another module's folder; move truly shared code to `src/components`, `src/hooks` or `src/utils` instead.
+Auth state lives in `src/context/AuthProvider.jsx` (shared), used through `src/hooks/useAuth.js`.
+
+Rules kept by this module:
+
+- No token is ever stored in localStorage or sessionStorage. The refresh token is an HttpOnly cookie.
+- Verification codes and reset links are delivered by backend providers. In development the backend logs them
+  (`DevDeliveryNotice` explains this); the frontend never shows or fakes a code.
+- Screens for other modules are integration slots (`src/pages/IntegrationSlotPage.jsx`), not mock data.
