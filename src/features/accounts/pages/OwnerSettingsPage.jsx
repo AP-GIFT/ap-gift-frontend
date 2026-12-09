@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Alert, Card, Tabs } from '../../../components/ui'
+import { Card, Tabs } from '../../../components/ui'
 import { DeliverySettingsPanel } from '../../delivery'
+import { PaymentSettingsPanel } from '../../finance'
 import BusinessProfileForm from '../components/BusinessProfileForm.jsx'
 import ChangePasswordForm from '../components/ChangePasswordForm.jsx'
 import PoliciesManager from '../components/PoliciesManager.jsx'
@@ -15,7 +16,7 @@ const TABS = [
   { value: 'account', label: 'Account Settings' },
 ]
 
-/** A14 Settings and Policies. The Delivery tab is Module 8; the payment tab (Module 7) is an integration slot. */
+/** A14 Settings and Policies. The Delivery tab is Module 8; the Payment tab is Module 7. */
 export default function OwnerSettingsPage() {
   const [tab, setTab] = useState('business')
 
@@ -29,13 +30,7 @@ export default function OwnerSettingsPage() {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'business' && <Card><BusinessProfileForm /></Card>}
         {tab === 'delivery' && <DeliverySettingsPanel />}
-        {tab === 'payment' && (
-          <Card>
-            <Alert tone="info" title="Provided by Module 7 (Payments, Expenses and Costing)">
-              Bank transfer details and payment options are built in the payments module and will appear here.
-            </Alert>
-          </Card>
-        )}
+        {tab === 'payment' && <PaymentSettingsPanel />}
         {tab === 'policies' && <Card><PoliciesManager /></Card>}
         {tab === 'account' && (
           <div className="grid gap-6 xl:grid-cols-2">
