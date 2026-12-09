@@ -49,12 +49,13 @@ React 19 + Vite 8 (JavaScript/JSX), Tailwind CSS 4, React Router 8, Axios, ESLin
 
 ## Current scope
 
-Issue #1 (shared foundation), Issue #2 (Module 1, accounts) and Issue #3 (Module 2, catalog and owner dashboard) are implemented. Shared pieces other modules should reuse:
+Issue #1 (shared foundation), Issue #2 (Module 1, accounts), Issue #3 (Module 2, catalog and owner dashboard) and Issue #7 (Module 6, inventory, purchases and suppliers) are implemented. Shared pieces other modules should reuse:
 
 - `useAuth()` from `src/hooks/useAuth.js` (signed-in user, role, logout) and `RequireRole` for route guards.
 - `src/services/api.js` handles tokens and refresh; never store tokens yourself.
 - Login before checkout: link to `/login?next=/checkout` (only relative paths are followed).
 - `useBusinessInfo()` (`src/features/accounts/hooks`) for the public business name, contacts and policies. If another module needs it, ask Member 1 to move it to shared code instead of importing across modules.
+- Owner screens: `OwnerHeader`/`StatCard` (`src/components/common/OwnerHeader.jsx`), `useRemote` (`src/hooks/useRemote.js`), stock availability badge `StockIndicator` (`src/components/common/StockIndicator.jsx`).
 - Catalog (Module 2): reuse `ProductCard`, `ProductImage`, `catalogApi` helpers and the price/availability helpers in `src/features/catalog/utils/catalogFormat.js`. Module 3 plugs its cart and personalization components into the product details page with `registerProductDetailSlot` (`src/features/catalog/slots.js`).
 - Integration slots waiting for other modules: `/account/orders` (M4), `/account/requests` (M5), owner routes in `src/routes/router.jsx` (`OWNER_SLOTS`), A14 delivery tab (M8), A14 payment tab (M7), A15 data export (M8). Replace the slot with your screen; keep the path.
 
