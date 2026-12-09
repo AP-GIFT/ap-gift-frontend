@@ -14,7 +14,7 @@ export const PATHS = Object.freeze({
   ACCOUNT_PROFILE: '/account/profile',
   ACCOUNT_ADDRESSES: '/account/addresses',
   ACCOUNT_PASSWORD: '/account/password',
-  ACCOUNT_ORDERS: '/account/orders', // integration slot: Module 4 (order history)
+  ACCOUNT_ORDERS: '/account/orders', // Module 4 (C17)
   ACCOUNT_REQUESTS: '/account/requests', // integration slot: Module 5 (custom quotations)
   // Catalog (Module 2)
   PRODUCTS: '/products',
@@ -25,7 +25,9 @@ export const PATHS = Object.freeze({
   CART: '/cart',
   GIFT_BOX: '/gift-box',
   BULK_INQUIRY: '/bulk-inquiry',
-  CHECKOUT: '/checkout',
+  CHECKOUT: '/checkout', // Module 4 (C07 to C10)
+  CHECKOUT_CONFIRMATION: '/checkout/confirmation',
+  OWNER_ORDERS: '/owner/orders', // Module 4 (A03, A04)
   ACCOUNT_DESIGNS: '/account/designs',
   OWNER_DESIGNS: '/owner/designs',
   // Owner
