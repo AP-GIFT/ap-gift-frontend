@@ -16,6 +16,11 @@ export const PATHS = Object.freeze({
   ACCOUNT_PASSWORD: '/account/password',
   ACCOUNT_ORDERS: '/account/orders', // integration slot: Module 4 (order history)
   ACCOUNT_REQUESTS: '/account/requests', // integration slot: Module 5 (custom quotations)
+  // Catalog (Module 2)
+  PRODUCTS: '/products',
+  SEARCH: '/search',
+  OWNER_PRODUCTS: '/owner/products',
+  OWNER_CATEGORIES: '/owner/products/categories',
   // Owner
   OWNER_ROOT: '/owner',
   OWNER_LOGIN: '/owner/login',

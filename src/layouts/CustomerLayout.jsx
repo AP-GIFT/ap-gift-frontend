@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ROLES } from '../constants/roles.js'
 import { PATHS } from '../constants/routes.js'
 import { useBusinessInfo } from '../features/accounts/hooks/useBusinessInfo.js'
@@ -12,7 +13,9 @@ import { formatPhone } from '../utils/phone.js'
  * (Module 3), order tracking (Module 8) add their navigation entries to MAIN_NAV.
  */
 const MAIN_NAV = [
-  // Module 2: { to: '/products', label: 'Browse all gifts' }, ...
+  { to: PATHS.PRODUCTS, label: 'Browse all gifts', category: '' },
+  { to: '/products?category=teddy-bears', label: 'Teddy Bears', category: 'teddy-bears' },
+  { to: '/products?category=gift-boxes', label: 'Gift Boxes', category: 'gift-boxes' },
   // Module 3: { to: '/gift-box', label: 'Build a Gift Box' },
   // Module 8: { to: '/tracking', label: 'Order Tracking' },
   { to: PATHS.CONTACT, label: 'Contact / WhatsApp' },
@@ -24,6 +27,37 @@ function Logo() {
       <span className="font-display text-2xl text-rose">AP Gift</span>
       <span className="mt-1 text-[0.625rem] font-semibold tracking-wide text-ink">AND TEDDY BEARS</span>
     </Link>
+  )
+}
+
+/** Header product search (C03): submits to /search?q=... */
+function HeaderSearch() {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [text, setText] = useState(params.get('q') ?? '')
+  return (
+    <form
+      role="search"
+      className="order-last w-full md:order-none md:w-auto md:flex-1 md:px-8"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const q = text.trim()
+        navigate(q ? `${PATHS.SEARCH}?q=${encodeURIComponent(q)}` : PATHS.PRODUCTS)
+      }}
+    >
+      <label htmlFor="site-search" className="sr-only">
+        Search gifts
+      </label>
+      <input
+        id="site-search"
+        type="search"
+        maxLength={100}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        placeholder="Search gifts, teddy bears & more"
+        className="h-11 w-full rounded-input border border-border bg-cream px-4 text-small text-ink placeholder:text-muted md:max-w-xl"
+      />
+    </form>
   )
 }
 
@@ -80,7 +114,7 @@ function Footer() {
           <p className="text-label">Explore</p>
           <ul className="mt-3 flex flex-col gap-2 text-small text-white/80">
             <li>
-              <Link to={PATHS.HOME}>Shop all gifts</Link>
+              <Link to={PATHS.PRODUCTS}>Shop all gifts</Link>
             </li>
             <li>
               <Link to={PATHS.LOGIN}>Login / Register</Link>
@@ -109,7 +143,16 @@ function Footer() {
   )
 }
 
+/** Catalog links differ only by ?category=, so their active state is decided from the query string. */
+function useNavActive() {
+  const { pathname, search } = useLocation()
+  const category = new URLSearchParams(search).get('category') ?? ''
+  return (item, isActive) =>
+    item.category === undefined ? isActive : pathname === PATHS.PRODUCTS && category === item.category
+}
+
 export default function CustomerLayout() {
+  const navActive = useNavActive()
   return (
     <div className="flex min-h-dvh flex-col bg-cream">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-4">
@@ -119,6 +162,7 @@ export default function CustomerLayout() {
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex min-h-20 w-full max-w-desktop flex-wrap items-center justify-between gap-4 px-4 py-3 md:px-8">
           <Logo />
+          <HeaderSearch />
           <div className="flex items-center gap-5">
             <AccountLinks />
             {/* Module 3 adds the cart button here. */}
@@ -130,7 +174,7 @@ export default function CustomerLayout() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  className={({ isActive }) => cn('whitespace-nowrap hover:text-rose', isActive && 'text-rose')}
+                  className={({ isActive }) => cn('whitespace-nowrap hover:text-rose', navActive(item, isActive) && 'text-rose')}
                 >
                   {item.label}
                 </NavLink>
