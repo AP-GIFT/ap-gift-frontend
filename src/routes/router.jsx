@@ -21,6 +21,12 @@ import OwnerCategoriesPage from '../features/catalog/owner/OwnerCategoriesPage.j
 import OwnerDashboardPage from '../features/catalog/owner/OwnerDashboardPage.jsx'
 import OwnerProductsPage from '../features/catalog/owner/OwnerProductsPage.jsx'
 import ProductEditorPage from '../features/catalog/owner/ProductEditorPage.jsx'
+import OwnerInventoryPage from '../features/inventory/pages/OwnerInventoryPage.jsx'
+import OwnerPurchasesPage from '../features/inventory/pages/OwnerPurchasesPage.jsx'
+import OwnerSuppliersPage from '../features/inventory/pages/OwnerSuppliersPage.jsx'
+import PurchaseDetailPage from '../features/inventory/pages/PurchaseDetailPage.jsx'
+import PurchaseEditorPage from '../features/inventory/pages/PurchaseEditorPage.jsx'
+import SupplierDetailPage from '../features/inventory/pages/SupplierDetailPage.jsx'
 import CustomerLayout from '../layouts/CustomerLayout.jsx'
 import OwnerLayout from '../layouts/OwnerLayout.jsx'
 import IntegrationSlotPage from '../pages/IntegrationSlotPage.jsx'
@@ -32,8 +38,6 @@ import RequireRole from './RequireRole.jsx'
 /** Owner screens that other modules build. Each route shows an honest integration slot until then. */
 const OWNER_SLOTS = [
   { path: 'orders', title: 'Orders', module: 'Module 4 (Checkout and Order Management)' },
-  { path: 'inventory', title: 'Inventory', module: 'Module 6 (Inventory, Purchases and Suppliers)' },
-  { path: 'purchases', title: 'Purchases and Suppliers', module: 'Module 6 (Inventory, Purchases and Suppliers)' },
   { path: 'jobs', title: 'Customization and Outsourced Jobs', module: 'Module 5 (Custom Quotations and Outsourced Jobs)' },
   { path: 'payments', title: 'Payments', module: 'Module 7 (Payments, Expenses and Costing)' },
   { path: 'delivery', title: 'Delivery Management', module: 'Module 8 (Delivery, Tracking and Reporting)' },
@@ -107,6 +111,13 @@ export const router = createBrowserRouter([
           { path: 'products/new', element: <ProductEditorPage /> },
           { path: 'products/categories', element: <OwnerCategoriesPage /> },
           { path: 'products/:id', element: <ProductEditorPage /> },
+          { path: 'inventory', element: <OwnerInventoryPage /> },
+          { path: 'purchases', element: <OwnerPurchasesPage /> },
+          { path: 'purchases/new', element: <PurchaseEditorPage /> },
+          { path: 'purchases/suppliers', element: <OwnerSuppliersPage /> },
+          { path: 'purchases/suppliers/:id', element: <SupplierDetailPage /> },
+          { path: 'purchases/:id', element: <PurchaseDetailPage /> },
+          { path: 'purchases/:id/edit', element: <PurchaseEditorPage /> },
           { path: 'settings', element: <OwnerSettingsPage /> },
           { path: 'data', element: <OwnerDataPage /> },
           ...OWNER_SLOTS.map(({ path, title, module }) => ({

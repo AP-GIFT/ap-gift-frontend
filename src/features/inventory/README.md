@@ -1,16 +1,10 @@
 # inventory: Inventory, Purchases and Suppliers
 
-Owner: Member 6 (GitHub Issue #7). Not implemented yet.
+Owner: Member 6 (GitHub Issue #7). Implemented in Module 6.
 
-Suggested layout once work starts:
+- `pages/OwnerInventoryPage.jsx` (A07, `/owner/inventory`): variant stock table, summary, filters, adjustments, thresholds, movement history.
+- `pages/OwnerPurchasesPage.jsx` (A08, `/owner/purchases`), `PurchaseEditorPage.jsx` (`/owner/purchases/new`, `/:id/edit`), `PurchaseDetailPage.jsx` (`/owner/purchases/:id`, full and partial receiving, cancellation).
+- `pages/OwnerSuppliersPage.jsx` (A08, `/owner/purchases/suppliers`) and `SupplierDetailPage.jsx` (purchase history).
+- Reusable availability indicator for other modules: `src/components/common/StockIndicator.jsx`.
 
-```text
-inventory/
-  api/         calls to the backend through src/services/api.js
-  components/  components used only by this module
-  pages/       routed screens (register them in src/routes/router.jsx)
-  hooks/
-  utils/
-```
-
-Use shared UI from `src/components/ui` and tokens from `src/styles/tokens.css`. Do not import from another module's folder; move truly shared code to `src/components`, `src/hooks` or `src/utils` instead.
+Payment status and supplier balances come from Module 7 through the backend; this module never records payments.
