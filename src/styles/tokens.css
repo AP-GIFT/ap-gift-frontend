@@ -1,0 +1,53 @@
+/*
+ * AP Gift design tokens, taken from Figma page "01 Foundations"
+ * (file Z9Ea73eeOAayBbHZPAbCmX). Change values here only; components use the
+ * generated Tailwind utilities (bg-rose, text-ink, rounded-card, text-body ...).
+ */
+@theme {
+  /* Colors */
+  --color-rose: #a33d58;
+  --color-rose-pale: #f7e7ea;
+  --color-cream: #fcf8f2;
+  --color-gold: #a87c38;
+  --color-surface: #ffffff;
+  --color-ink: #30282b;
+  --color-muted: #75666c;
+  --color-border: #e9dde0;
+  --color-success: #35624b;
+  /* Feedback colours not defined in Figma yet; kept within the palette family */
+  --color-danger: #9f2a2a;
+  --color-danger-pale: #f9e3e3;
+  --color-warning: #8a5a12;
+  --color-warning-pale: #f8eedc;
+  --color-success-pale: #e3eee8;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem; /* 16/26 */
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.375rem; /* 14/22 */
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem; /* 14/20 */
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem; /* 12/18 */
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.25rem; /* 14/20 */
+  --text-button--font-weight: 600;
+
+  /* Radii */
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-feature: 28px;
+
+  /* Reference frame widths (layouts stay fluid) */
+  --breakpoint-desktop: 90rem; /* 1440px */
+}
+
+/*
+ * Spacing: Tailwind's default 4px scale already covers the Figma steps
+ * 4, 8, 12, 16, 24, 32, 48, 64, 80 => p-1, p-2, p-3, p-4, p-6, p-8, p-12, p-16, p-20.
+ */
