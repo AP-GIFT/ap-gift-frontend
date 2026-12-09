@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, Spinner } from '../../../components/ui'
+import { DeliveryDatePicker } from '../../delivery'
 import { getCheckoutDraft } from '../api/cartApi.js'
 import { money } from '../utils/cartFormat.js'
 
@@ -11,6 +12,7 @@ import { money } from '../utils/cartFormat.js'
 export default function CheckoutDraftPage() {
   const [draft, setDraft] = useState(null)
   const [error, setError] = useState(null)
+  const [delivery, setDelivery] = useState({})
   useEffect(() => {
     getCheckoutDraft().then(setDraft, setError)
   }, [])
@@ -40,6 +42,15 @@ export default function CheckoutDraftPage() {
           {draft.summary.quotationRequired && <p className="mt-3 text-caption text-muted">Pending: {draft.summary.pendingCharges.join(', ')}. The owner sends a quotation.</p>}
         </section>
       </div>
+      {draft.standardItems.length > 0 && (
+        <section className="mt-6 rounded-card bg-surface p-5">
+          <h2 className="font-display text-2xl">Delivery</h2>
+          <p className="mt-1 text-small text-muted">Check the delivery area and earliest date for your ready-to-order gifts. Your choice is saved when order submission opens.</p>
+          <div className="mt-4 max-w-xl">
+            <DeliveryDatePicker variantIds={draft.standardItems.map((l) => l.variantId)} value={delivery} onChange={setDelivery} />
+          </div>
+        </section>
+      )}
       {draft.blockingIssues.length > 0 && <Alert tone="error" className="mt-6">Some items need attention in your cart before checkout.</Alert>}
       <Link to="/cart" className="mt-6 inline-flex h-11 items-center rounded-input border border-rose px-5 text-button text-rose">Back to Cart</Link>
     </div>
