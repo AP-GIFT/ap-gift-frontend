@@ -9,6 +9,7 @@ import {
   fetchPaymentProofs,
   PaymentStatusPanel,
   ProofReceivedNotice,
+  ReceiptHistory,
   ReceiptUploadForm,
   submitPaymentProof,
 } from '../../finance'
@@ -46,6 +47,12 @@ function BankTransferSection({ order, onChanged }) {
         </div>
       )}
       {latest && !uploading && <div className="mt-4"><ProofReceivedNotice orderReference={reference} proof={latest} /></div>}
+      {proofs.length > 0 && !uploading && (
+        <div className="mt-4">
+          <h3 className="text-label font-semibold">Your receipts and verification status</h3>
+          <ReceiptHistory proofs={proofs} showFiles={false} />
+        </div>
+      )}
     </Card>
   )
 }

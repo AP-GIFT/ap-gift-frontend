@@ -44,6 +44,7 @@ import OrderConfirmationPage from '../features/orders/pages/OrderConfirmationPag
 import OrderDetailsPage from '../features/orders/pages/OrderDetailsPage.jsx'
 import OwnerOrderDetailPage from '../features/orders/owner/OwnerOrderDetailPage.jsx'
 import OwnerOrdersPage from '../features/orders/owner/OwnerOrdersPage.jsx'
+import { OwnerExpensesPage, OwnerOrderPaymentPage, OwnerPaymentsPage } from '../features/finance'
 import JobDetailPage from '../features/quotations/owner/JobDetailPage.jsx'
 import OwnerJobsPage from '../features/quotations/owner/OwnerJobsPage.jsx'
 import OwnerQuotationPage from '../features/quotations/owner/OwnerQuotationPage.jsx'
@@ -57,9 +58,7 @@ import RequireRole from './RequireRole.jsx'
 
 /** Owner screens that other modules build. Each route shows an honest integration slot until then. */
 const OWNER_SLOTS = [
-  { path: 'payments', title: 'Payments', module: 'Module 7 (Payments, Expenses and Costing)' },
   { path: 'delivery', title: 'Delivery Management', module: 'Module 8 (Delivery, Tracking and Reporting)' },
-  { path: 'expenses', title: 'Expenses', module: 'Module 7 (Payments, Expenses and Costing)' },
   { path: 'reports', title: 'Reports', module: 'Module 8 (Delivery, Tracking and Reporting)' },
 ]
 
@@ -148,6 +147,9 @@ export const router = createBrowserRouter([
           { path: 'purchases/suppliers/:id', element: <SupplierDetailPage /> },
           { path: 'purchases/:id', element: <PurchaseDetailPage /> },
           { path: 'purchases/:id/edit', element: <PurchaseEditorPage /> },
+          { path: 'payments', element: <OwnerPaymentsPage /> },
+          { path: 'payments/orders/:reference', element: <OwnerOrderPaymentPage /> },
+          { path: 'expenses', element: <OwnerExpensesPage /> },
           { path: 'settings', element: <OwnerSettingsPage /> },
           { path: 'data', element: <OwnerDataPage /> },
           ...OWNER_SLOTS.map(({ path, title, module }) => ({

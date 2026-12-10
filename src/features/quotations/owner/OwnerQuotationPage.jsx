@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { OrderCostingPanel } from '../../finance'
 import { Alert, Button, Card, Dialog, Spinner, TextArea } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatDate, formatMoney } from '../../../utils/format.js'
@@ -9,7 +10,6 @@ import OwnerDesignPanel from '../../personalization/owner/OwnerDesignPanel.jsx'
 import PrivateImage from '../../personalization/components/PrivateImage.jsx'
 import {
   createQuotationVersion,
-  fetchJobs,
   fetchOrderQuotations,
   saveQuotationDraft,
   sendQuotation,
@@ -54,24 +54,6 @@ function References({ order }) {
       {order.delivery.instructions && <p className="mt-3 text-small">Customer note: {order.delivery.instructions}</p>}
       {order.recipient.giftMessage && <p className="text-small">Gift message: “{order.recipient.giftMessage}”</p>}
     </>
-  )
-}
-
-/** Module 7 owns costing and profit; this slot shows only Module 5's job cost figures for the order. */
-function CostingSlot({ reference, total }) {
-  const jobs = useRemote(() => fetchJobs({ orderReference: reference, size: 100 }), reference)
-  const rows = jobs.data?.content.filter((j) => j.status !== 'CANCELLED') ?? []
-  const estimate = rows.reduce((n, j) => n + Number(j.actualCost ?? j.estimatedCost ?? 0), 0)
-  return (
-    <div className="rounded-card bg-cream p-5">
-      <p className="text-caption font-semibold uppercase">Owner only / not shared</p>
-      <h2 className="mt-1 text-2xl">Order profit summary</h2>
-      <dl className="mt-3 grid grid-cols-2 gap-2 text-small">
-        <dt className="text-muted">Quoted sales value</dt><dd className="text-right font-semibold">{total ? formatMoney(total) : '-'}</dd>
-        <dt className="text-muted">Outsourced / customization jobs</dt><dd className="text-right">{rows.length ? formatMoney(estimate.toFixed(2)) : 'None yet'}</dd>
-      </dl>
-      <p className="mt-3 text-caption text-muted">Job costs come from Customization and Outsourced Jobs (recorded actual cost, otherwise the estimate). Product acquisition, packaging, courier costs and profit are calculated by Module 7 Part B and are not connected yet.</p>
-    </div>
   )
 }
 
@@ -261,7 +243,7 @@ export default function OwnerQuotationPage() {
               <p className="mt-3 text-caption text-muted">Sending re-checks stock and the delivery date. The order is confirmed only when the customer accepts the current valid version.</p>
             </Card>
           )}
-          <CostingSlot reference={o.reference} total={selected?.status === 'ACCEPTED' ? selected.total : summary?.total} />
+          <OrderCostingPanel orderReference={o.reference} />
           <Link to={`/owner/jobs?order=${encodeURIComponent(o.reference)}`} className="inline-flex h-11 items-center justify-center rounded-input border border-rose px-5 text-button text-rose">Outsourced Jobs for this Order</Link>
         </aside>
       </div>

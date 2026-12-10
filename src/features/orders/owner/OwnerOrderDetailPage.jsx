@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { Alert, Button, Card, Dialog, SelectField, Spinner, TextArea } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatDate, formatMoney } from '../../../utils/format.js'
-import { PaymentStatusBadge } from '../../finance'
+import { OrderCostingPanel, OrderPaymentPanel, PaymentStatusBadge } from '../../finance'
 import { getOwnerDesign } from '../../personalization/api/cartApi.js'
 import OwnerDesignPanel from '../../personalization/owner/OwnerDesignPanel.jsx'
 import { addOrderNote, cancelOrder, changeOrderStatus, fetchOwnerOrder } from '../api/orderApi.js'
@@ -36,6 +36,7 @@ export default function OwnerOrderDetailPage() {
   const remote = useRemote(() => fetchOwnerOrder(reference), reference)
   const [view, setView] = useState(null)
   const [dialog, setDialog] = useState(null)
+  const [costingVersion, setCostingVersion] = useState(0)
   const [target, setTarget] = useState('')
   const [text, setText] = useState('')
   const [note, setNote] = useState('')
@@ -163,12 +164,7 @@ export default function OwnerOrderDetailPage() {
               <Row label="Design approval">{order.designApprovalRequired ? (order.designs.every((d) => d.status === 'APPROVED') ? 'Approved' : 'Pending') : 'Not applicable'}</Row>
               <Row label="Reserved inventory">{owner.stockIssued ? 'Issued' : owner.stockReserved ? `${reserved} unit(s) reserved` : 'None'}</Row>
             </dl>
-            {owner.proofs.length > 0 && (
-              <ul className="mt-3 text-caption text-muted">
-                {owner.proofs.map((p) => <li key={p.id}>Receipt {p.transactionReference} · {formatMoney(p.amountReported)} · {p.status}</li>)}
-              </ul>
-            )}
-            <p className="mt-3 text-caption text-muted">Payment, design approval and delivery are tracked independently of order status. Receipt verification is in Payments (Module 7 Part B).</p>
+            <p className="mt-3 text-caption text-muted">Payment, design approval and delivery are tracked independently of order status.</p>
           </Card>
           <Card>
             <h2 className="text-2xl">Quotation</h2>
@@ -182,11 +178,8 @@ export default function OwnerOrderDetailPage() {
               </Link>
             )}
           </Card>
-          <div className="rounded-card bg-cream p-5">
-            <p className="text-caption font-semibold uppercase">Owner only / not shared</p>
-            <h2 className="mt-1 text-2xl">Order profit summary</h2>
-            <p className="mt-2 text-small text-muted">Order costing and profit come from Module 7 Part B and are not connected yet. No figures are estimated here.</p>
-          </div>
+          {order.confirmedAt && <OrderPaymentPanel orderReference={order.reference} onChanged={() => { remote.reload(); setCostingVersion((v) => v + 1) }} />}
+          <OrderCostingPanel orderReference={order.reference} refreshKey={costingVersion} />
           <Card>
             <h2 className="text-2xl">Internal notes</h2>
             <p className="text-caption text-muted">Owner only. Keep packing notes separate from the customer’s gift message.</p>
