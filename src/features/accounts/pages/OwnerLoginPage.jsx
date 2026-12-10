@@ -4,6 +4,7 @@ import { Alert, Button, Card, PasswordField, TextField } from '../../../componen
 import { ROLES } from '../../../constants/roles.js'
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
+import { isValidEmail } from '../../../utils/phone.js'
 import { authOwnerArt } from '../../../assets/illustrations/index.js'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
 import { safeReturnPath } from '../utils/navigation.js'
@@ -23,7 +24,7 @@ export default function OwnerLoginPage() {
   async function onSubmit(event) {
     event.preventDefault()
     const nextErrors = {}
-    if (!form.identifier.trim()) nextErrors.identifier = 'Enter the owner email address.'
+    if (!isValidEmail(form.identifier)) nextErrors.identifier = 'Enter a valid owner email address.'
     if (!form.password) nextErrors.password = 'Enter your password.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return

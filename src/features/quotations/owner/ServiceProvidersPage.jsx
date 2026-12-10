@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, Button, Card, Dialog, EmptyState, SelectField, Spinner, TextArea, TextField } from '../../../components/ui'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { fieldErrorMap } from '../../accounts/utils/errors.js'
 import { createProvider, fetchProviders, updateProvider } from '../api/quotationApi.js'
@@ -12,10 +13,16 @@ function ProviderDialog({ provider, onClose, onSaved }) {
   const [form, setForm] = useState(provider ? { ...empty, ...provider, defaultLeadDays: String(provider.defaultLeadDays) } : empty)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  const errors = fieldErrorMap(error)
+  const [validationErrors, setValidationErrors] = useState({})
+  const errors = { ...fieldErrorMap(error), ...validationErrors }
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const submit = async (e) => {
     e.preventDefault()
+    const validation = {}
+    if (form.phone?.trim() && !isSriLankanPhone(form.phone)) validation.phone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
+    if (form.email?.trim() && !isValidEmail(form.email)) validation.email = 'Enter a valid email address.'
+    setValidationErrors(validation)
+    if (Object.keys(validation).length) return
     setBusy(true)
     setError(null)
     const body = {
@@ -39,7 +46,7 @@ function ProviderDialog({ provider, onClose, onSaved }) {
         <TextField label="Name" required value={form.name} onChange={set('name')} error={errors.name} />
         <SelectField label="Service" value={form.serviceType} onChange={set('serviceType')} options={SERVICE_TYPES} />
         <TextField label="Contact person" value={form.contactPerson ?? ''} onChange={set('contactPerson')} />
-        <TextField label="Phone" value={form.phone ?? ''} onChange={set('phone')} error={errors.phone} />
+        <TextField label="Phone" type="tel" placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.phone ?? ''} onChange={set('phone')} error={errors.phone} />
         <TextField label="Email" type="email" value={form.email ?? ''} onChange={set('email')} error={errors.email} />
         <TextField label="Address" value={form.address ?? ''} onChange={set('address')} />
         <TextField label="Usual lead time (days)" inputMode="numeric" value={form.defaultLeadDays} onChange={set('defaultLeadDays')} error={errors.defaultLeadDays} />

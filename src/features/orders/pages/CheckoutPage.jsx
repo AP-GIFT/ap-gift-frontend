@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Alert, Button, Card, SelectField, Spinner, TextArea, TextField } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { formatMoney } from '../../../utils/format.js'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import { fetchAddresses } from '../../accounts/api/accountApi.js'
 import {
   DeliveryDatePicker, deliveryDistricts, fetchDeliveryAreas, findDeliveryDistrict, resolveDeliveryArea,
@@ -24,10 +25,11 @@ const DELIVERY_ERROR_CODES = ['DELIVERY_AREA_ADDRESS_MISMATCH', 'DELIVERY_DESTIN
 function validateDetails(form, delivery, hasAddresses, checkedKey) {
   const e = {}
   if (!form.fullName.trim()) e.fullName = 'Enter your full name.'
-  if (!/^\+?[0-9 ()-]{9,20}$/.test(form.phone.trim())) e.phone = 'Enter a valid mobile number.'
+  if (!isSriLankanPhone(form.phone)) e.phone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
+  if (form.email.trim() && !isValidEmail(form.email)) e.email = 'Enter a valid email address.'
   if (!form.sameAsCustomer) {
     if (!form.recipientName.trim()) e.recipientName = 'Enter the recipient’s name.'
-    if (!/^\+?[0-9 ()-]{9,20}$/.test(form.recipientPhone.trim())) e.recipientPhone = 'Enter a valid phone number.'
+    if (!isSriLankanPhone(form.recipientPhone)) e.recipientPhone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
   }
   if (!hasAddresses || form.addressId === 'new') {
     if (!form.address.addressLine1.trim()) e.addressLine1 = 'Enter the address.'
@@ -216,8 +218,8 @@ export default function CheckoutPage() {
                 <h2 className="text-2xl">Your information</h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <TextField label="Full name" required value={form.fullName} error={errors.fullName} onChange={(e) => set({ fullName: e.target.value })} />
-                  <TextField label="Mobile number" required value={form.phone} error={errors.phone} onChange={(e) => set({ phone: e.target.value })} />
-                  <TextField label="Email address" type="email" value={form.email} onChange={(e) => set({ email: e.target.value })} className="md:col-span-2" />
+                  <TextField label="Mobile number" type="tel" required hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.phone} error={errors.phone} onChange={(e) => set({ phone: e.target.value })} />
+                  <TextField label="Email address" type="email" value={form.email} error={errors.email} onChange={(e) => set({ email: e.target.value })} className="md:col-span-2" />
                 </div>
               </Card>
               <Card>
@@ -229,7 +231,7 @@ export default function CheckoutPage() {
                 {!form.sameAsCustomer && (
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <TextField label="Recipient name" required value={form.recipientName} error={errors.recipientName} onChange={(e) => set({ recipientName: e.target.value })} />
-                    <TextField label="Recipient phone number" required value={form.recipientPhone} error={errors.recipientPhone} onChange={(e) => set({ recipientPhone: e.target.value })} />
+                    <TextField label="Recipient phone number" type="tel" required hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.recipientPhone} error={errors.recipientPhone} onChange={(e) => set({ recipientPhone: e.target.value })} />
                   </div>
                 )}
                 <TextArea label="Gift message (optional)" rows={2} maxLength={250} className="mt-4" value={form.giftMessage} onChange={(e) => set({ giftMessage: e.target.value })} />

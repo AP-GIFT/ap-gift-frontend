@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Spinner, TextArea, TextField } from '../../../components/ui'
-import { isSriLankanPhone } from '../../../utils/phone.js'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import {
   fetchBusinessProfile,
   fileUrl,
@@ -24,9 +24,9 @@ function validate(form) {
   if (!form.businessName.trim()) errors.businessName = 'Enter the business name.'
   if (!form.shopAddress.trim()) errors.shopAddress = 'Enter the shop address.'
   for (const f of ['contactPhone', 'whatsappNumber']) {
-    if (form[f].trim() && !isSriLankanPhone(form[f])) errors[f] = 'Enter a valid Sri Lankan phone number.'
+    if (form[f].trim() && !isSriLankanPhone(form[f])) errors[f] = 'Use 07XXXXXXXX or +947XXXXXXXX.'
   }
-  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
+  if (form.email.trim() && !isValidEmail(form.email)) errors.email = 'Enter a valid email address.'
   for (const f of ['facebookUrl', 'instagramUrl']) {
     if (form[f].trim() && !/^https:\/\/\S+$/.test(form[f].trim())) errors[f] = 'Use a full https:// link.'
   }

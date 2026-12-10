@@ -4,6 +4,7 @@ import { Alert, Button, Card, StatusBadge, TextField } from '../../../components
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { formatDate } from '../../../utils/format.js'
+import { isSriLankanPhone } from '../../../utils/phone.js'
 import { confirmTrackingCode, fetchTracking, startTrackingLookup } from '../api/deliveryOpsApi.js'
 import { CUSTOM_STEPS, ORDER_STEPS, PAYMENT_STATUS_LABEL, deliveryStatus } from '../utils/deliveryStatus.js'
 
@@ -34,6 +35,7 @@ export default function TrackingPage() {
   const [code, setCode] = useState('')
   const [result, setResult] = useState(null)
   const [state, setState] = useState({ busy: false, error: null })
+  const [lookupErrors, setLookupErrors] = useState({})
 
   async function run(fn) {
     setState({ busy: true, error: null })
@@ -47,6 +49,10 @@ export default function TrackingPage() {
 
   const submitLookup = (event) => {
     event.preventDefault()
+    const errors = {}
+    if (!isSriLankanPhone(form.phone)) errors.phone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
+    setLookupErrors(errors)
+    if (Object.keys(errors).length) return
     run(async () => {
       setLookup(await startTrackingLookup(form.reference.trim(), form.phone.trim()))
       setCode('')
@@ -97,7 +103,7 @@ export default function TrackingPage() {
                 <h2 className="text-2xl">Find your order</h2>
                 <TextField label="Order reference" required placeholder="APG-2026-00125" value={form.reference}
                   onChange={(e) => setForm((f) => ({ ...f, reference: e.target.value }))} autoComplete="off" />
-                <TextField label="Phone number" required type="tel" placeholder="07X XXX XXXX" value={form.phone}
+                <TextField label="Phone number" required type="tel" placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.phone} error={lookupErrors.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} autoComplete="tel" />
                 {state.error && <Alert tone="error">{message(state.error)}</Alert>}
                 <div className="flex flex-wrap gap-3">

@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Alert, Button, Card, PasswordField, TextField } from '../../../components/ui'
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
-import { isSriLankanPhone, passwordProblem } from '../../../utils/phone.js'
+import { isSriLankanPhone, isValidEmail, passwordProblem } from '../../../utils/phone.js'
 import { authRegisterArt } from '../../../assets/illustrations/index.js'
 import PageHeader from '../components/PageHeader.jsx'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
@@ -27,8 +27,8 @@ export default function RegisterPage() {
     event.preventDefault()
     const v = {}
     if (form.fullName.trim().length < 2) v.fullName = 'Enter your full name.'
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) v.email = 'Enter a valid email address.'
-    if (!isSriLankanPhone(form.phone)) v.phone = 'Enter a Sri Lankan mobile number, for example 077 123 4567.'
+    if (!isValidEmail(form.email)) v.email = 'Enter a valid email address.'
+    if (!isSriLankanPhone(form.phone)) v.phone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
     const problem = passwordProblem(form.password)
     if (problem) v.password = problem
     if (form.password !== form.confirm) v.confirm = 'The passwords do not match.'
@@ -68,7 +68,7 @@ export default function RegisterPage() {
                 type="tel"
                 autoComplete="tel"
                 placeholder="077 123 4567"
-                hint="We verify this number to keep your orders private."
+                hint="Use 07XXXXXXXX or +947XXXXXXXX. We verify this number to keep your orders private."
                 value={form.phone}
                 onChange={set('phone')}
                 error={errors.phone}

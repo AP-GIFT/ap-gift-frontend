@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Alert, Button, Dialog, SelectField, Spinner, StatusBadge, TextArea, TextField } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { cn } from '../../../utils/cn.js'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import { fetchCategories } from '../../catalog/api/catalogApi.js'
 import * as cartApi from '../api/cartApi.js'
 import ReferenceImageUpload from '../components/ReferenceImageUpload.jsx'
@@ -77,7 +78,8 @@ export default function BulkInquiryPage() {
 
   const validate = (forSubmit) => {
     const found = {}
-    if (form.contactEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.contactEmail.trim())) found.contactEmail = 'Enter a valid email address.'
+    if (form.contactEmail.trim() && !isValidEmail(form.contactEmail)) found.contactEmail = 'Enter a valid email address.'
+    if (form.contactPhone.trim() && !isSriLankanPhone(form.contactPhone)) found.contactPhone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
     if (form.budget && !/^\d+(\.\d{1,2})?$/.test(String(form.budget).trim())) found.budget = 'Enter an amount such as 50000.'
     if (forSubmit) {
       for (const [k, label] of [['organizationName', 'Name'], ['contactEmail', 'Email'], ['contactPhone', 'Phone'], ['categoryId', 'Category'], ['requestedProducts', 'Requested products'], ['quantity', 'Quantity'], ['preferredDate', 'Preferred date'], ['deliveryArea', 'Delivery area']]) {
@@ -152,7 +154,7 @@ export default function BulkInquiryPage() {
           <TextField label="Customer or organization name" required maxLength={120} value={form.organizationName} error={errors.organizationName} onChange={set('organizationName')} />
           <div className="grid gap-4 md:grid-cols-2">
             <TextField label="Contact email" required type="email" maxLength={254} value={form.contactEmail} error={errors.contactEmail} onChange={set('contactEmail')} />
-            <TextField label="Contact phone" required type="tel" maxLength={20} placeholder="07X XXX XXXX" value={form.contactPhone} error={errors.contactPhone} onChange={set('contactPhone')} />
+            <TextField label="Contact phone" required type="tel" maxLength={20} placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.contactPhone} error={errors.contactPhone} onChange={set('contactPhone')} />
           </div>
           <SelectField label="Product category" required value={form.categoryId} error={errors.categoryId} onChange={set('categoryId')}
             options={[{ value: '', label: 'Choose a category' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))]} />

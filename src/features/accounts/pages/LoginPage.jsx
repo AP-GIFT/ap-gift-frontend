@@ -4,6 +4,7 @@ import { Alert, Button, Card, PasswordField, TextField } from '../../../componen
 import { ROLES } from '../../../constants/roles.js'
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import { authLoginArt } from '../../../assets/illustrations/index.js'
 import PageHeader from '../components/PageHeader.jsx'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
@@ -29,7 +30,11 @@ export default function LoginPage() {
   async function onSubmit(event) {
     event.preventDefault()
     const nextErrors = {}
-    if (!form.identifier.trim()) nextErrors.identifier = 'Enter your email address or mobile number.'
+    const identifier = form.identifier.trim()
+    if (!identifier) nextErrors.identifier = 'Enter your email address or mobile number.'
+    else if (identifier.includes('@') ? !isValidEmail(identifier) : !isSriLankanPhone(identifier)) {
+      nextErrors.identifier = 'Enter a valid email address or phone in 07XXXXXXXX or +947XXXXXXXX format.'
+    }
     if (!form.password) nextErrors.password = 'Enter your password.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return

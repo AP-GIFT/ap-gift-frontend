@@ -5,9 +5,16 @@ export function formatPhone(value) {
   return m ? `+94 ${m[1]} ${m[2]} ${m[3]}` : value
 }
 
-/** Same rule as the backend: 0771234567, 771234567, +94 77 123 4567 or 0094771234567. */
+/** Accepts Sri Lankan mobile numbers in local 07… or international +947… format. */
 export function isSriLankanPhone(value) {
-  return /^\s*(\+94|0094|94|0)?[\s-]?[1-9]\d(?:[\s-]?\d){7}\s*$/.test(value ?? '')
+  const phone = (value ?? '').trim().replace(/[\s\-().]/g, '')
+  return /^(?:07\d{8}|\+947\d{8})$/.test(phone)
+}
+
+/** Basic email format and length validation for frontend forms. */
+export function isValidEmail(value) {
+  const email = (value ?? '').trim()
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
 /** Backend password rule: 8 to 72 characters with at least one letter and one digit. */
