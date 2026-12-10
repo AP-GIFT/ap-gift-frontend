@@ -10,7 +10,7 @@ import ProductCard, { ProductCardSkeleton, ProductGrid } from '../components/Pro
 import { useRemote } from '../hooks/useRemote.js'
 import { SORTS } from '../utils/catalogFormat.js'
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 10
 const SINGLE = ['q', 'category', 'minPrice', 'maxPrice', 'occasion', 'pricingMode', 'personalisable', 'giftBoxEligible', 'sort']
 const MULTI = ['sizes', 'colors']
 

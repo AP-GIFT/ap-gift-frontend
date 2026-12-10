@@ -26,6 +26,10 @@ export default function OwnerDataPage() {
   const [state, setState] = useState({ loading: true, status: null, backups: [], error: null })
   const [action, setAction] = useState({ busy: false, error: null, notice: null })
   const [restoring, setRestoring] = useState(null)
+  const [backupPage, setBackupPage] = useState(0)
+  const backupPageSize = 10
+  const backupTotalPages = Math.ceil(state.backups.length / backupPageSize)
+  const pagedBackups = state.backups.slice(backupPage * backupPageSize, (backupPage + 1) * backupPageSize)
   const timer = useRef(null)
 
   const load = useCallback(async () => {
@@ -134,7 +138,7 @@ export default function OwnerDataPage() {
                 </tr>
               </thead>
               <tbody>
-                {state.backups.map((b) => (
+                {pagedBackups.map((b) => (
                   <tr key={b.reference} className="border-t border-border align-top">
                     <td className="p-3 font-mono text-caption text-ink">
                       {b.reference}
@@ -163,6 +167,12 @@ export default function OwnerDataPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {backupTotalPages > 1 && (
+          <div className="mt-4 flex justify-end gap-2">
+            <Button size="sm" variant="secondary" disabled={backupPage === 0} onClick={() => setBackupPage(backupPage - 1)}>Previous</Button>
+            <Button size="sm" variant="secondary" disabled={backupPage + 1 >= backupTotalPages} onClick={() => setBackupPage(backupPage + 1)}>Next</Button>
           </div>
         )}
       </Card>

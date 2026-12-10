@@ -20,6 +20,10 @@ export default function PoliciesManager() {
   const [editing, setEditing] = useState(null)
   const [removing, setRemoving] = useState(null)
   const [notice, setNotice] = useState(null)
+  const [page, setPage] = useState(0)
+  const pageSize = 10
+  const totalPages = Math.ceil(state.items.length / pageSize)
+  const pagedItems = state.items.slice(page * pageSize, (page + 1) * pageSize)
 
   const load = useCallback(
     () =>
@@ -79,7 +83,7 @@ export default function PoliciesManager() {
               </tr>
             </thead>
             <tbody>
-              {state.items.map((p) => (
+              {pagedItems.map((p) => (
                 <tr key={p.id} className="border-t border-border">
                   <td className="p-3 text-ink">{p.title}<span className="block text-caption text-muted">/{p.slug}</span></td>
                   <td className="p-3">{p.category === 'FAQ' ? 'FAQ' : 'Policy'}</td>
@@ -95,6 +99,12 @@ export default function PoliciesManager() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-end gap-2">
+          <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+          <Button size="sm" variant="secondary" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
         </div>
       )}
       <Dialog open={Boolean(removing)} onClose={() => setRemoving(null)} title="Delete this entry?">

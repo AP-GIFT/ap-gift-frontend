@@ -35,7 +35,7 @@ export default function OwnerJobsPage() {
   const dueDate = params.get('due') ?? ''
   const order = params.get('order') ?? ''
   const page = Number(params.get('page') ?? 0)
-  const jobs = useRemote(() => fetchJobs({ q, type, status, dueDate, orderReference: order, page, size: 20 }), params.toString())
+  const jobs = useRemote(() => fetchJobs({ q, type, status, dueDate, orderReference: order, page, size: 10 }), params.toString())
   const setParam = (patch) => {
     const next = new URLSearchParams(params)
     Object.entries({ ...patch, page: patch.page ?? '' }).forEach(([k, v]) => (v === '' || v == null ? next.delete(k) : next.set(k, v)))

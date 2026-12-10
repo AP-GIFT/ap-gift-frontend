@@ -16,6 +16,10 @@ export default function OwnerCategoriesPage() {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(blank)
   const [state, setState] = useState({ busy: false, error: null, fieldErrors: {} })
+  const [page, setPage] = useState(0)
+  const pageSize = 10
+  const totalPages = data ? Math.ceil(data.length / pageSize) : 0
+  const pagedData = data?.slice(page * pageSize, (page + 1) * pageSize) ?? []
 
   const open = (category) => {
     setEditing(category ?? 'new')
@@ -56,7 +60,7 @@ export default function OwnerCategoriesPage() {
               <tr>{['Image', 'Category', 'Order', 'Active products', 'Status', 'Actions'].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {data.map((c) => (
+              {pagedData.map((c) => (
                 <tr key={c.id}>
                   <td className="px-4 py-3"><ProductImage image={c.imageUrl ? { url: c.imageUrl } : null} alt={c.name} fallbackSrc={categoryIllustration(c.slug)} className="size-10 rounded-md" /></td>
                   <td className="px-4 py-3"><span className="font-medium">{c.name}</span><span className="block text-caption text-muted">{c.description}</span></td>
@@ -86,6 +90,12 @@ export default function OwnerCategoriesPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {data && totalPages > 1 && (
+        <div className="mt-4 flex justify-end gap-2">
+          <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+          <Button size="sm" variant="secondary" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
         </div>
       )}
 
