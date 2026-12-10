@@ -62,7 +62,7 @@ export default function OwnerQuotationPage() {
   const { reference } = useParams()
   const order = useRemote(() => fetchOwnerOrder(reference), reference)
   const quotes = useRemote(() => fetchOrderQuotations(reference), reference)
-  const [editing, setEditing] = useState(null) // { id, version, state }
+  const [editState, setEditing] = useState(null) // { id, version, state } of the open draft
   const [selectedId, setSelectedId] = useState(null)
   const [busy, setBusy] = useState(null)
   const [error, setError] = useState(null)
@@ -73,11 +73,14 @@ export default function OwnerQuotationPage() {
 
   const list = quotes.data
   const draft = list?.quotations.find((q) => q.status === 'DRAFT')
-  if (draft && editing?.id !== draft.id) {
+  // Only trust the edit state while it belongs to the current draft. After a send the reloaded list has
+  // no draft, so this is null in the same render (reading draft.* there crashed the page).
+  const editing = draft && editState?.id === draft.id ? editState : null
+  if (draft && !editing) {
     setEditing({ id: draft.id, version: draft.version, state: draftState(draft) })
     setValidation(null)
   }
-  if (!draft && editing) setEditing(null)
+  if (!draft && editState) setEditing(null)
 
   if (order.error) return <Alert tone="error">{order.error.status === 404 ? 'Order not found.' : order.error.message}</Alert>
   if (quotes.error) return <Alert tone="error">{quotes.error.message}</Alert>
@@ -129,7 +132,12 @@ export default function OwnerQuotationPage() {
       const saved = await save()
       await sendQuotation(saved.id, { version: saved.version })
     }, 'Quotation sent. The order is confirmed only after the customer accepts it.')
-    if (ok) setDialog(null)
+    if (ok) {
+      // Show the version just sent (the newest non-draft) once the list reloads.
+      setDialog(null)
+      setSelectedId(null)
+      setValidation(null)
+    }
   }
 
   const previewQuotation = editing ? {

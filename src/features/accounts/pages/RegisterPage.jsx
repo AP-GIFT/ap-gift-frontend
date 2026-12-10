@@ -56,40 +56,36 @@ export default function RegisterPage() {
         intro="Save your details, follow your orders and approve personalized designs."
       />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Card>
-          <h2 className="text-2xl">Your details</h2>
-          {submit.error && <Alert tone="error" className="mt-4">{errorMessage(submit.error)}</Alert>}
-          <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-5 md:grid-cols-2">
-            <TextField className="md:col-span-2" label="Full name" autoComplete="name" value={form.fullName} onChange={set('fullName')} error={errors.fullName} required />
-            <TextField label="Email address" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} required />
-            <TextField
-              label="Mobile number"
-              type="tel"
-              autoComplete="tel"
-              placeholder="077 123 4567"
-              hint="We verify this number to keep your orders private."
-              value={form.phone}
-              onChange={set('phone')}
-              error={errors.phone}
-              required
-            />
-            <PasswordField label="Password" autoComplete="new-password" hint="At least 8 characters with a letter and a digit." value={form.password} onChange={set('password')} error={errors.password} required />
-            <PasswordField label="Confirm password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} error={errors.confirm} required />
-            <div className="flex flex-wrap items-center gap-4 md:col-span-2">
-              <Button type="submit" loading={submit.loading}>
-                Create Account
-              </Button>
-              <Link to={PATHS.LOGIN} className="text-label text-rose hover:underline">
-                I already have an account
-              </Link>
-            </div>
-          </form>
-        </Card>
         <div className="flex flex-col gap-6">
-          <div aria-hidden="true" className="relative hidden aspect-[4/5] overflow-hidden rounded-card bg-rose-pale lg:block">
-            <img src={authRegisterArt} alt="" className="absolute inset-0 size-full object-cover object-bottom" />
-            <p className="relative p-6 font-display text-3xl text-ink">Join us for little joys, made personal.</p>
-          </div>
+          <Card>
+            <h2 className="text-2xl">Your details</h2>
+            {submit.error && <Alert tone="error" className="mt-4">{errorMessage(submit.error)}</Alert>}
+            <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-5 md:grid-cols-2">
+              <TextField className="md:col-span-2" label="Full name" autoComplete="name" value={form.fullName} onChange={set('fullName')} error={errors.fullName} required />
+              <TextField label="Email address" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} required />
+              <TextField
+                label="Mobile number"
+                type="tel"
+                autoComplete="tel"
+                placeholder="077 123 4567"
+                hint="We verify this number to keep your orders private."
+                value={form.phone}
+                onChange={set('phone')}
+                error={errors.phone}
+                required
+              />
+              <PasswordField label="Password" autoComplete="new-password" hint="At least 8 characters with a letter and a digit." value={form.password} onChange={set('password')} error={errors.password} required />
+              <PasswordField label="Confirm password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} error={errors.confirm} required />
+              <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+                <Button type="submit" loading={submit.loading}>
+                  Create Account
+                </Button>
+                <Link to={PATHS.LOGIN} className="text-label text-rose hover:underline">
+                  I already have an account
+                </Link>
+              </div>
+            </form>
+          </Card>
           <div className="rounded-card bg-warning-pale/60 p-6">
             <h2 className="text-2xl">Why we ask for your phone</h2>
             <p className="mt-3 text-small text-muted">
@@ -97,6 +93,11 @@ export default function RegisterPage() {
               your order details.
             </p>
           </div>
+        </div>
+        {/* The picture takes the height of the form column, so it never makes the page longer. */}
+        <div aria-hidden="true" className="relative hidden overflow-hidden rounded-card bg-rose-pale lg:block">
+          <img src={authRegisterArt} alt="" className="absolute inset-0 size-full object-cover object-bottom" />
+          <p className="relative p-6 font-display text-3xl text-ink">Join us for little joys, made personal.</p>
         </div>
       </div>
     </>

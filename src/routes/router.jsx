@@ -52,8 +52,17 @@ import ServiceProvidersPage from '../features/quotations/owner/ServiceProvidersP
 import QuotationReviewPage from '../features/quotations/pages/QuotationReviewPage.jsx'
 import { OwnerDeliveriesPage, OwnerReportsPage, TrackingPage } from '../features/delivery'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
+import RouteErrorPage from '../pages/RouteErrorPage.jsx'
 import RequireRole from './RequireRole.jsx'
 
+/** Gives every route an errorElement, so a render error replaces only the failing page, not its layout. */
+function withErrorElements(routes) {
+  return routes.map((route) => ({
+    errorElement: <RouteErrorPage />,
+    ...route,
+    ...(route.children && { children: withErrorElements(route.children) }),
+  }))
+}
 
 /**
  * Route groups:
@@ -63,7 +72,7 @@ import RequireRole from './RequireRole.jsx'
  *  - /owner/*: owner dashboard behind the OWNER guard
  * Feature modules add their own child routes to the matching group.
  */
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(withErrorElements([
   {
     path: '/',
     element: <CustomerLayout />,
@@ -153,4 +162,4 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]))

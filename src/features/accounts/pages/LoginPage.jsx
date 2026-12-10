@@ -55,10 +55,10 @@ export default function LoginPage() {
             : 'Sign in to keep your orders and personalized gifts in one place.'
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] xl:grid-cols-2">
         <div aria-hidden="true" className="relative hidden min-h-[34rem] overflow-hidden rounded-card bg-rose-pale lg:block">
           <img src={authLoginArt} alt="" className="absolute inset-0 size-full object-cover object-[50%_80%]" />
-          <div className="relative p-8">
+          <div className="relative m-4 inline-block rounded-input bg-rose-pale/70 px-5 py-4 backdrop-blur-sm">
             <p className="font-display text-3xl text-ink">Little gestures. Lasting memories.</p>
             <p className="mt-2 text-small text-muted">Thoughtful gifts, made personal in Sri Lanka.</p>
           </div>
