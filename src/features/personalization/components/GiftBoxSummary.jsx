@@ -8,7 +8,7 @@ export default function GiftBoxSummary({ box, busy, onQuantity, onRemove, onCont
   const items = box?.items ?? []
   const specials = box?.specialItems ?? []
   return (
-    <aside className="rounded-card bg-surface p-5 lg:sticky lg:top-6">
+    <aside className="rounded-card bg-surface p-5 lg:sticky lg:top-36">
       <h2 className="font-display text-2xl">Your thoughtful gift box</h2>
       <p className="mt-1 text-caption text-rose">Items: {box?.unitCount ?? 0} of {box?.maxUnits ?? 12}</p>
       {items.length === 0 && specials.length === 0 && (

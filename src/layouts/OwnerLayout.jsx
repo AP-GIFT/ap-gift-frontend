@@ -7,6 +7,8 @@ import { cn } from '../utils/cn.js'
 /**
  * Owner workspace shell (Figma 04 Owner Dashboard, A14/A15 sidebar). Entries owned by
  * other modules open an integration placeholder until that module builds its screen.
+ * The sidebar and top header stay in view (sticky) while only the page content scrolls;
+ * the sidebar menu scrolls on its own when it is taller than the screen.
  */
 const OWNER_NAV = [
   {
@@ -75,8 +77,8 @@ export default function OwnerLayout() {
   }
 
   return (
-    <div className="flex min-h-dvh bg-cream">
-      <aside className="hidden w-72 shrink-0 flex-col border-r border-border bg-surface lg:flex">
+    <div className="flex min-h-dvh items-start bg-cream">
+      <aside className="hidden h-dvh w-72 shrink-0 flex-col border-r border-border bg-surface lg:sticky lg:top-0 lg:flex">
         <div className="border-b border-border px-6 py-6">
           <div className="flex items-center gap-3">
             <img src={logoMark} alt="" className="size-11 shrink-0" />
@@ -99,8 +101,8 @@ export default function OwnerLayout() {
           </button>
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex min-h-16 items-center justify-between gap-4 border-b border-border bg-surface px-6">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-4 border-b border-border bg-surface px-6">
           <details className="relative lg:hidden">
             <summary className="cursor-pointer list-none rounded-input border border-border px-3 py-2 text-label">
               Menu
