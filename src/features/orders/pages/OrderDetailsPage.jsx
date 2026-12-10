@@ -62,7 +62,7 @@ function BankTransferSection({ order, onChanged }) {
 export default function OrderDetailsPage({ standalone = false }) {
   const { reference } = useParams()
   const ordersPath = standalone ? PATHS.MY_ORDERS : PATHS.ACCOUNT_ORDERS
-  const { data: order, error, loading, reload } = useRemote(() => fetchMyOrder(reference), reference)
+  const { data: order, error, loading, reload } = useRemote(() => fetchMyOrder(reference), reference, { pollInterval: 20000 })
   if (error) return <Alert tone="error">{error.status === 404 ? 'We could not find this order in your account.' : error.message}</Alert>
   if (!order || loading && !order) return <Spinner label="Loading order" />
   const confirmed = order.confirmedAt != null && !['CANCELLED', 'DECLINED'].includes(order.status)

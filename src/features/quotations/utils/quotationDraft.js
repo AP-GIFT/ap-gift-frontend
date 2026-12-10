@@ -4,20 +4,41 @@ let keySeq = 0
 export const nextKey = () => `line-${++keySeq}`
 
 /** Converts a draft view into editable form state. */
-export function draftState(q) {
+export function draftState(q, orderItems = []) {
+  const giftBoxes = new Map(orderItems.filter((item) => item.itemType === 'GIFT_BOX').map((item) => [item.itemReference, item]))
+  const componentLines = (item, sourceItemReference) => item.components.map((component) => ({
+    key: nextKey(),
+    sourceItemReference,
+    variantId: component.variantId,
+    title: component.variantLabel ? `${component.name} · ${component.variantLabel}` : component.name,
+    requestedQuantity: component.quantity,
+    quantity: String(component.quantity),
+    unitPrice: component.unitPrice ?? '0.00',
+    note: '',
+    substitution: false,
+    availability: null,
+  }))
   return {
-    lines: q.items.map((i) => ({
-      key: nextKey(),
-      sourceItemReference: i.sourceItemReference,
-      variantId: i.variantId,
-      title: i.title,
-      requestedQuantity: i.requestedQuantity,
-      quantity: String(i.quantity),
-      unitPrice: i.unitPrice,
-      note: i.note ?? '',
-      substitution: i.substitution,
-      availability: i.availability,
-    })),
+    lines: q.items.flatMap((i) => {
+      const giftBox = giftBoxes.get(i.sourceItemReference)
+      // A gift box arrives as one request line but its selected products are immutable order components.
+      // Seed a draft with those component lines so the owner can quote, replace or remove each selection.
+      if (giftBox && i.variantId == null && i.title === giftBox.title && giftBox.components.length > 0) {
+        return componentLines(giftBox, i.sourceItemReference)
+      }
+      return [{
+        key: nextKey(),
+        sourceItemReference: i.sourceItemReference,
+        variantId: i.variantId,
+        title: i.title,
+        requestedQuantity: i.requestedQuantity,
+        quantity: String(i.quantity),
+        unitPrice: i.unitPrice,
+        note: i.note ?? '',
+        substitution: i.substitution,
+        availability: i.availability,
+      }]
+    }),
     charges: q.charges.map((c) => ({ key: nextKey(), type: c.type, label: c.label, amount: c.amount })),
     proposedDeliveryDate: q.proposedDeliveryDate ?? '',
     extraPreparationDays: String(q.extraPreparationDays ?? 0),

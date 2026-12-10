@@ -7,6 +7,8 @@ import { formatDate } from '../../../utils/format.js'
 import { confirmTrackingCode, fetchTracking, startTrackingLookup } from '../api/deliveryOpsApi.js'
 import { CUSTOM_STEPS, ORDER_STEPS, PAYMENT_STATUS_LABEL, deliveryStatus } from '../utils/deliveryStatus.js'
 
+const AUTO_REFRESH_MS = 20000
+
 const message = (error) =>
   error?.retryAfter ? `${error.message} (try again in about ${Math.ceil(error.retryAfter / 60)} min)` : error?.message
 
@@ -33,6 +35,7 @@ export default function TrackingPage() {
   const [lookup, setLookup] = useState(null)
   const [code, setCode] = useState('')
   const [result, setResult] = useState(null)
+  const [trackingAccess, setTrackingAccess] = useState(null)
   const [state, setState] = useState({ busy: false, error: null })
 
   async function run(fn) {
@@ -58,6 +61,7 @@ export default function TrackingPage() {
     event.preventDefault()
     run(async () => {
       const access = await confirmTrackingCode(lookup.verificationId, code)
+      setTrackingAccess(access)
       setResult(await fetchTracking(access.orderReference, access.trackingToken))
       setStep('result')
     })
@@ -69,6 +73,7 @@ export default function TrackingPage() {
     let active = true
     fetchTracking(params.reference).then((view) => {
       if (active) {
+        setTrackingAccess({ orderReference: params.reference })
         setResult(view)
         setStep('result')
       }
@@ -80,9 +85,29 @@ export default function TrackingPage() {
 
   const openAsSignedIn = () =>
     run(async () => {
-      setResult(await fetchTracking(form.reference.trim()))
+      const orderReference = form.reference.trim()
+      setTrackingAccess({ orderReference })
+      setResult(await fetchTracking(orderReference))
       setStep('result')
     })
+
+  useEffect(() => {
+    if (step !== 'result' || !trackingAccess) return undefined
+    let active = true
+    const refresh = () => {
+      fetchTracking(trackingAccess.orderReference, trackingAccess.trackingToken).then(
+        (view) => active && setResult(view),
+        () => {},
+      )
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refresh()
+    }, AUTO_REFRESH_MS)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [step, trackingAccess])
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
@@ -144,7 +169,7 @@ export default function TrackingPage() {
         </>
       )}
 
-      {step === 'result' && result && <TrackingResult view={result} onDone={() => { setResult(null); setStep('lookup') }} />}
+      {step === 'result' && result && <TrackingResult view={result} onDone={() => { setResult(null); setTrackingAccess(null); setStep('lookup') }} />}
     </div>
   )
 }

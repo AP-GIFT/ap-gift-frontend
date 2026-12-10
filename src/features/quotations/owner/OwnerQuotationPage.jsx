@@ -79,11 +79,12 @@ export default function OwnerQuotationPage() {
 
   const list = quotes.data
   const draft = list?.quotations.find((q) => q.status === 'DRAFT')
+  const requestedItems = order.data?.order?.items ?? []
   // Only trust the edit state while it belongs to the current draft. After a send the reloaded list has
   // no draft, so this is null in the same render (reading draft.* there crashed the page).
   const editing = draft && editState?.id === draft.id ? editState : null
   if (draft && !editing) {
-    setEditing({ id: draft.id, version: draft.version, state: draftState(draft) })
+    setEditing({ id: draft.id, version: draft.version, state: draftState(draft, requestedItems) })
     setValidation(null)
   }
   if (!draft && editState) setEditing(null)
@@ -178,7 +179,7 @@ export default function OwnerQuotationPage() {
       if (!saved) return
       const current = latestEditingRef.current
       if (current?.id === saved.quotation.id && draftSignature(current.state) === saved.signature) {
-        const state = draftState(saved.quotation)
+        const state = draftState(saved.quotation, o.items)
         const next = { ...current, version: saved.quotation.version, state }
         latestEditingRef.current = next
         savedDraftRef.current = { id: next.id, signature: draftSignature(state) }
@@ -257,7 +258,7 @@ export default function OwnerQuotationPage() {
             {!list.canCreateVersion && !editing && list.createBlockedReason && <p className="mt-2 text-small text-muted">{list.createBlockedReason}</p>}
             {editing ? (
               <div className="mt-4">
-                <QuotationEditor state={editing.state} onChange={(state) => {
+                <QuotationEditor state={editing.state} orderItems={o.items} onChange={(state) => {
                   const next = { ...editing, state }
                   latestEditingRef.current = next
                   setEditing(next)

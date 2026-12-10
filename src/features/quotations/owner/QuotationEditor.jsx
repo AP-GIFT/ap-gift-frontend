@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Button, SelectField, TextArea, TextField } from '../../../components/ui'
 import { formatMoney } from '../../../utils/format.js'
 import { CHARGE_TYPES } from '../utils/quotationFormat.js'
@@ -15,8 +15,9 @@ function AvailabilityCell({ line }) {
 }
 
 /** A05 quotation items, charges, proposed delivery and owner message. */
-export default function QuotationEditor({ state, onChange, disabled, onCheckAvailability, checking }) {
-  const [picker, setPicker] = useState(null) // { mode: 'replace', key } | { mode: 'add' }
+export default function QuotationEditor({ state, orderItems = [], onChange, disabled, onCheckAvailability, checking }) {
+  const [picker, setPicker] = useState(null) // { mode: 'replace', key } | { mode: 'add' | 'add-to-gift-box', sourceItemReference }
+  const [collapsedBoxes, setCollapsedBoxes] = useState({})
   const set = (patch) => onChange({ ...state, ...patch })
   const setLine = (key, patch) => set({ lines: state.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) })
   const setCharge = (key, patch) => set({ charges: state.charges.map((c) => (c.key === key ? { ...c, ...patch } : c)) })
@@ -26,12 +27,73 @@ export default function QuotationEditor({ state, onChange, disabled, onCheckAvai
     if (picker.mode === 'replace') {
       setLine(picker.key, { variantId: choice.variantId, title: choice.title, unitPrice: choice.unitPrice, substitution: true, availability: null })
     } else {
-      set({ lines: [...state.lines, { key: nextKey(), sourceItemReference: null, variantId: choice.variantId, title: choice.title, requestedQuantity: null, quantity: '1', unitPrice: choice.unitPrice, note: '', substitution: true, availability: null }] })
+      set({ lines: [...state.lines, {
+        key: nextKey(),
+        sourceItemReference: picker.sourceItemReference ?? null,
+        variantId: choice.variantId,
+        title: choice.title,
+        requestedQuantity: null,
+        quantity: '1',
+        unitPrice: choice.unitPrice,
+        note: '',
+        substitution: true,
+        availability: null,
+      }] })
     }
     setPicker(null)
   }
 
   const usedTypes = new Set(state.charges.map((c) => c.type))
+  const giftBoxes = new Map(orderItems.filter((item) => item.itemType === 'GIFT_BOX').map((item) => [item.itemReference, item]))
+  const rows = []
+  const handledBoxes = new Set()
+  for (const line of state.lines) {
+    const giftBox = giftBoxes.get(line.sourceItemReference)
+    if (giftBox) {
+      if (!handledBoxes.has(giftBox.itemReference)) {
+        handledBoxes.add(giftBox.itemReference)
+        rows.push({ type: 'gift-box', giftBox, lines: state.lines.filter((item) => item.sourceItemReference === giftBox.itemReference) })
+      }
+    } else {
+      rows.push({ type: 'line', line })
+    }
+  }
+
+  const requestedQuantity = (line, giftBox) => {
+    const component = giftBox?.components.find((item) => item.variantId != null && item.variantId === line.variantId)
+    return component?.quantity ?? line.requestedQuantity ?? '-'
+  }
+
+  const lineRow = (line, giftBox) => (
+    <tr key={line.key} className="align-top">
+      <td className="px-3 py-3">
+        <p className="font-semibold text-ink">{line.title}</p>
+        {line.substitution && !giftBox && <p className="text-caption text-gold">{line.sourceItemReference ? 'Proposed alternative' : 'Added sourcing item'}</p>}
+        <input aria-label={`Note for ${line.title}`} disabled={disabled} maxLength={500} placeholder="Note for the customer (optional)"
+          className="mt-1 w-full rounded-input border border-border bg-surface px-2 py-1 text-caption" value={line.note} onChange={(e) => setLine(line.key, { note: e.target.value })} />
+      </td>
+      <td className="px-2 py-3 text-right">{requestedQuantity(line, giftBox)}</td>
+      <td className="px-2 py-3 text-right"><AvailabilityCell line={line} /></td>
+      <td className="px-2 py-3 text-right">
+        <input aria-label={`Confirmed quantity for ${line.title}`} type="number" min="1" max="999" disabled={disabled}
+          className="w-20 rounded-input border border-border bg-cream px-2 py-1 text-right" value={line.quantity} onChange={(e) => setLine(line.key, { quantity: e.target.value, availability: null })} />
+      </td>
+      <td className="px-2 py-3 text-right">
+        <input aria-label={`Unit selling price for ${line.title}`} type="number" min="0" step="0.01" disabled={disabled}
+          className="w-28 rounded-input border border-border bg-cream px-2 py-1 text-right" value={line.unitPrice} onChange={(e) => setLine(line.key, { unitPrice: e.target.value })} />
+      </td>
+      <td className="px-2 py-3 text-right">{formatMoney((Number(line.unitPrice || 0) * Number(line.quantity || 0)).toFixed(2))}</td>
+      <td className="px-2 py-3 text-right">
+        {!disabled && (
+          <div className="flex flex-col items-end gap-1">
+            {line.sourceItemReference && <button type="button" className="text-caption text-rose" onClick={() => setPicker({ mode: 'replace', key: line.key })}>{giftBox ? 'Change item' : 'Propose Alternative'}</button>}
+            {state.lines.length > 1 && <button type="button" className="text-caption text-danger" onClick={() => set({ lines: state.lines.filter((item) => item.key !== line.key) })}>Remove</button>}
+          </div>
+        )}
+      </td>
+    </tr>
+  )
+
   return (
     <div className="flex flex-col gap-6">
       <section>
@@ -49,35 +111,30 @@ export default function QuotationEditor({ state, onChange, disabled, onCheckAvai
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {state.lines.map((l) => (
-                <tr key={l.key} className="align-top">
-                  <td className="px-3 py-3">
-                    <p className="font-semibold text-ink">{l.title}</p>
-                    {l.substitution && <p className="text-caption text-gold">{l.sourceItemReference ? 'Proposed alternative' : 'Added sourcing item'}</p>}
-                    <input aria-label={`Note for ${l.title}`} disabled={disabled} maxLength={500} placeholder="Note for the customer (optional)"
-                      className="mt-1 w-full rounded-input border border-border bg-surface px-2 py-1 text-caption" value={l.note} onChange={(e) => setLine(l.key, { note: e.target.value })} />
-                  </td>
-                  <td className="px-2 py-3 text-right">{l.requestedQuantity ?? '-'}</td>
-                  <td className="px-2 py-3 text-right"><AvailabilityCell line={l} /></td>
-                  <td className="px-2 py-3 text-right">
-                    <input aria-label={`Confirmed quantity for ${l.title}`} type="number" min="1" max="999" disabled={disabled}
-                      className="w-20 rounded-input border border-border bg-cream px-2 py-1 text-right" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value, availability: null })} />
-                  </td>
-                  <td className="px-2 py-3 text-right">
-                    <input aria-label={`Unit selling price for ${l.title}`} type="number" min="0" step="0.01" disabled={disabled}
-                      className="w-28 rounded-input border border-border bg-cream px-2 py-1 text-right" value={l.unitPrice} onChange={(e) => setLine(l.key, { unitPrice: e.target.value })} />
-                  </td>
-                  <td className="px-2 py-3 text-right">{formatMoney((Number(l.unitPrice || 0) * Number(l.quantity || 0)).toFixed(2))}</td>
-                  <td className="px-2 py-3 text-right">
-                    {!disabled && (
-                      <div className="flex flex-col items-end gap-1">
-                        {l.sourceItemReference && <button type="button" className="text-caption text-rose" onClick={() => setPicker({ mode: 'replace', key: l.key })}>Propose Alternative</button>}
-                        {state.lines.length > 1 && <button type="button" className="text-caption text-danger" onClick={() => set({ lines: state.lines.filter((x) => x.key !== l.key) })}>Remove</button>}
-                      </div>
+              {rows.map((row) => {
+                if (row.type === 'line') return lineRow(row.line)
+                const expanded = !collapsedBoxes[row.giftBox.itemReference]
+                return (
+                  <Fragment key={row.giftBox.itemReference}>
+                    <tr className="bg-cream">
+                      <td colSpan="7" className="px-3 py-2">
+                        <button type="button" className="flex w-full items-center justify-between text-left font-semibold text-ink" onClick={() => setCollapsedBoxes((boxes) => ({ ...boxes, [row.giftBox.itemReference]: expanded }))}>
+                          <span>{row.giftBox.title} · {row.lines.length} selected item{row.lines.length === 1 ? '' : 's'}</span>
+                          <span aria-hidden="true" className="text-rose">{expanded ? '−' : '+'}</span>
+                        </button>
+                      </td>
+                    </tr>
+                    {expanded && row.lines.map((line) => lineRow(line, row.giftBox))}
+                    {expanded && !disabled && (
+                      <tr className="bg-cream/50">
+                        <td colSpan="7" className="px-3 py-2">
+                          <Button size="sm" variant="secondary" onClick={() => setPicker({ mode: 'add-to-gift-box', sourceItemReference: row.giftBox.itemReference })}>Add item to this gift box</Button>
+                        </td>
+                      </tr>
                     )}
-                  </td>
-                </tr>
-              ))}
+                  </Fragment>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -87,7 +144,7 @@ export default function QuotationEditor({ state, onChange, disabled, onCheckAvai
         </div>
         {!disabled && (
           <div className="mt-3 flex flex-wrap gap-3">
-            <Button variant="secondary" onClick={() => setPicker({ mode: 'add' })}>Add Sourcing Item</Button>
+            <Button variant="secondary" onClick={() => setPicker({ mode: 'add' })}>Add Separate Sourcing Item</Button>
           </div>
         )}
         <p className="mt-2 text-caption text-muted">Any change to products, quantities, prices or delivery terms after sending needs a new version that the customer accepts.</p>
@@ -126,8 +183,8 @@ export default function QuotationEditor({ state, onChange, disabled, onCheckAvai
         <TextArea label="Owner message shown to the customer" rows={3} maxLength={1000} className="mt-3" value={state.ownerMessage} disabled={disabled} onChange={(e) => set({ ownerMessage: e.target.value })} />
       </section>
 
-      <ProductPickerDialog open={picker != null} allowManual={picker?.mode === 'add'}
-        title={picker?.mode === 'add' ? 'Add sourcing item' : 'Propose an alternative product'}
+      <ProductPickerDialog open={picker != null} allowManual={picker?.mode !== 'replace'}
+        title={picker?.mode === 'add' ? 'Add separate sourcing item' : picker?.mode === 'add-to-gift-box' ? 'Add item to gift box' : 'Change selected item'}
         onClose={() => setPicker(null)} onPick={picked} />
     </div>
   )

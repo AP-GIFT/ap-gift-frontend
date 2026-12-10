@@ -21,7 +21,11 @@ export default function MyOrdersPage({ ordersPath = PATHS.ACCOUNT_ORDERS }) {
   const type = params.get('type') ?? ''
   const page = Number(params.get('page') ?? 0) || 0
   const [search, setSearch] = useState(q)
-  const orders = useRemote(() => fetchMyOrders({ q: q || undefined, status: status || undefined, type: type || undefined, page, size: 10 }), params.toString())
+  const orders = useRemote(
+    () => fetchMyOrders({ q: q || undefined, status: status || undefined, type: type || undefined, page, size: 10 }),
+    params.toString(),
+    { pollInterval: 20000 },
+  )
 
   const setParam = (changes) => {
     const next = new URLSearchParams(params)

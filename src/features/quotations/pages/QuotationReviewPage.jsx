@@ -32,8 +32,8 @@ function StateNotice({ data, latest }) {
 /** C18 Customer Quotation Review. Only the current, valid version can be accepted. */
 export default function QuotationReviewPage() {
   const { reference } = useParams()
-  const quotes = useRemote(() => fetchMyQuotations(reference), reference)
-  const order = useRemote(() => fetchMyOrder(reference), reference)
+  const quotes = useRemote(() => fetchMyQuotations(reference), reference, { pollInterval: 20000 })
+  const order = useRemote(() => fetchMyOrder(reference), reference, { pollInterval: 20000 })
   const [decision, setDecision] = useState(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
