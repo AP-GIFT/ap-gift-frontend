@@ -116,11 +116,11 @@ export default function QuotationEditor({ state, onChange, disabled, onCheckAvai
 
       <section>
         <h3 className="text-xl">Proposed delivery and owner message</h3>
-        <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end">
+        <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-start">
           <TextField label="Proposed delivery date" type="date" value={state.proposedDeliveryDate} disabled={disabled} onChange={(e) => set({ proposedDeliveryDate: e.target.value })} />
           <TextField label="Extra preparation days" type="number" min="0" max="60" value={state.extraPreparationDays} disabled={disabled}
             hint="Outsourced lead time" onChange={(e) => set({ extraPreparationDays: e.target.value })} />
-          <Button variant="secondary" loading={checking} onClick={onCheckAvailability}>Check Availability</Button>
+          <Button variant="secondary" className="sm:mt-8" loading={checking} onClick={onCheckAvailability}>Check Availability</Button>
         </div>
         <p className="mt-2 text-caption text-muted">Sundays, holidays and closed dates are unavailable. Delivery area rules come from Delivery settings.</p>
         <TextArea label="Owner message shown to the customer" rows={3} maxLength={1000} className="mt-3" value={state.ownerMessage} disabled={disabled} onChange={(e) => set({ ownerMessage: e.target.value })} />
