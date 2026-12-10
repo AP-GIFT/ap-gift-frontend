@@ -97,7 +97,7 @@ export default function OwnerOrderDetailPage() {
       {actionError && <Alert tone="error" className="mt-4">{actionError.message}</Alert>}
       {order.orderType === 'CUSTOM' && ['SUBMITTED', 'UNDER_REVIEW', 'AWAITING_CUSTOMER_ACCEPTANCE'].includes(order.status) && (
         <Alert tone="info" className="mt-4" title="Quotation required">
-          This request is confirmed only after the customer accepts a quotation (Module 5). No stock is reserved and no payment is due until then.
+          This request is confirmed only after the customer accepts a quotation (review it under Quotation). No stock is reserved and no payment is due until then.
         </Alert>
       )}
 
@@ -174,8 +174,13 @@ export default function OwnerOrderDetailPage() {
             <h2 className="text-2xl">Quotation</h2>
             <p className="mt-2 text-small text-muted">
               {order.quotationReference ? `Accepted quotation ${order.quotationReference}.`
-                : order.orderType === 'CUSTOM' ? 'Quotations are created in Customization and Outsourced Jobs (Module 5, not released yet).' : 'Not applicable for standard orders.'}
+                : order.orderType === 'CUSTOM' ? 'Review the request, prepare and send the quotation.' : 'Not applicable for standard orders.'}
             </p>
+            {order.orderType === 'CUSTOM' && (
+              <Link to="quotation" relative="path" className="mt-3 inline-flex h-10 items-center rounded-input border border-rose px-4 text-button text-rose">
+                {order.quotationReference ? 'View Quotations' : 'Review and Quote'}
+              </Link>
+            )}
           </Card>
           <div className="rounded-card bg-cream p-5">
             <p className="text-caption font-semibold uppercase">Owner only / not shared</p>
