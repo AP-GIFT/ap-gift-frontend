@@ -21,7 +21,7 @@ function validate(form) {
   const errors = {}
   if (!form.label.trim()) errors.label = 'Give the address a short name, such as Home.'
   if (form.recipientName.trim().length < 2) errors.recipientName = 'Enter the recipient name.'
-  if (!isSriLankanPhone(form.recipientPhone)) errors.recipientPhone = 'Enter a valid Sri Lankan phone number.'
+  if (!isSriLankanPhone(form.recipientPhone)) errors.recipientPhone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
   if (!form.addressLine1.trim()) errors.addressLine1 = 'Enter the street address.'
   if (!form.city.trim()) errors.city = 'Enter the city or town.'
   if (!form.district) errors.district = 'Select the district.'
@@ -67,7 +67,7 @@ export default function AddressForm({ initial, onSave, onCancel, canChooseDefaul
       {status.error && <Alert tone="error" className="md:col-span-2">{errorMessage(status.error)}</Alert>}
       <TextField label="Address name" value={form.label} onChange={set('label')} error={errors.label} required maxLength={40} />
       <TextField label="Recipient name" autoComplete="name" value={form.recipientName} onChange={set('recipientName')} error={errors.recipientName} required />
-      <TextField label="Recipient phone" type="tel" autoComplete="tel" placeholder="077 123 4567" value={form.recipientPhone} onChange={set('recipientPhone')} error={errors.recipientPhone} required />
+      <TextField label="Recipient phone" type="tel" autoComplete="tel" placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.recipientPhone} onChange={set('recipientPhone')} error={errors.recipientPhone} required />
       <TextField label="Address line 1" autoComplete="address-line1" value={form.addressLine1} onChange={set('addressLine1')} error={errors.addressLine1} required />
       <TextField label="Address line 2" autoComplete="address-line2" value={form.addressLine2} onChange={set('addressLine2')} error={errors.addressLine2} />
       <TextField label="City / town" autoComplete="address-level2" value={form.city} onChange={set('city')} error={errors.city} required />

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, Button, Card, TextField } from '../../../components/ui'
 import { PATHS } from '../../../constants/routes.js'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import { fetchCapabilities, requestPasswordReset } from '../api/authApi.js'
 import DevDeliveryNotice from '../components/DevDeliveryNotice.jsx'
 import PageHeader from '../components/PageHeader.jsx'
@@ -21,13 +22,18 @@ export default function ForgotPasswordPage() {
 
   async function submit(event) {
     event.preventDefault()
-    if (!identifier.trim()) {
+    const value = identifier.trim()
+    if (!value) {
       setState((s) => ({ ...s, fieldError: 'Enter your email address or mobile number.' }))
+      return
+    }
+    if (value.includes('@') ? !isValidEmail(value) : !isSriLankanPhone(value)) {
+      setState((s) => ({ ...s, fieldError: 'Enter a valid email address or phone in 07XXXXXXXX or +947XXXXXXXX format.' }))
       return
     }
     setState({ loading: true, error: null, sent: false, fieldError: null })
     try {
-      await requestPasswordReset(identifier.trim())
+      await requestPasswordReset(value)
       setState({ loading: false, error: null, sent: true, fieldError: null })
     } catch (error) {
       setState({ loading: false, error, sent: false, fieldError: null })

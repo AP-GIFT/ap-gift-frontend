@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Alert, Button, Card, Dialog, EmptyState, StatusBadge, TextField } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
+import { isSriLankanPhone } from '../../../utils/phone.js'
 import { createCourier, fetchCouriers, updateCourier } from '../api/deliveryOpsApi.js'
 
 const EMPTY = { name: '', contactPhone: '', trackingUrl: '', notes: '', active: true }
@@ -41,9 +42,15 @@ export default function CouriersPanel() {
 function CourierDialog({ courier, onClose, onSaved }) {
   const [form, setForm] = useState({ ...EMPTY, ...courier, contactPhone: courier.contactPhone ?? '', trackingUrl: courier.trackingUrl ?? '', notes: courier.notes ?? '' })
   const [state, setState] = useState({ busy: false, error: null })
+  const [phoneError, setPhoneError] = useState('')
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
   async function save(event) {
     event.preventDefault()
+    if (form.contactPhone.trim() && !isSriLankanPhone(form.contactPhone)) {
+      setPhoneError('Use 07XXXXXXXX or +947XXXXXXXX.')
+      return
+    }
+    setPhoneError('')
     setState({ busy: true, error: null })
     const body = { name: form.name, contactPhone: form.contactPhone || null, trackingUrl: form.trackingUrl || null, notes: form.notes || null, active: form.active }
     try {
@@ -58,7 +65,7 @@ function CourierDialog({ courier, onClose, onSaved }) {
     <Dialog open onClose={onClose} title={courier.id ? 'Edit courier' : 'Add courier'}>
       <form className="flex flex-col gap-3" onSubmit={save}>
         <TextField label="Courier name" required maxLength={80} value={form.name} onChange={set('name')} />
-        <TextField label="Contact phone (optional)" value={form.contactPhone} onChange={set('contactPhone')} />
+        <TextField label="Contact phone (optional)" type="tel" placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.contactPhone} onChange={set('contactPhone')} error={phoneError} />
         <TextField label="Tracking link (optional)" hint="https://… with {reference} where the tracking reference goes" placeholder="https://courier.lk/track?id={reference}" value={form.trackingUrl} onChange={set('trackingUrl')} />
         <TextField label="Notes (optional)" maxLength={300} value={form.notes} onChange={set('notes')} />
         <label className="flex items-center gap-2 text-small"><input type="checkbox" checked={form.active} onChange={set('active')} /> Active</label>

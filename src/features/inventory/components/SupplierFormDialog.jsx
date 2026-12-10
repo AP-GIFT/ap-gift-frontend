@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Alert, Button, Dialog, TextArea, TextField } from '../../../components/ui'
+import { isSriLankanPhone, isValidEmail } from '../../../utils/phone.js'
 import { createSupplier, updateSupplier } from '../api/inventoryApi.js'
 import { errorMessage } from '../utils/inventoryFormat.js'
 
@@ -12,11 +13,17 @@ export default function SupplierFormDialog({ supplier, types = [], onClose, onSa
     active: supplier ? supplier.active : true,
   }))
   const [state, setState] = useState({ busy: false, error: null })
+  const [validationErrors, setValidationErrors] = useState({})
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
-  const fieldError = (name) => state.error?.fieldErrors?.find((f) => f.field === name)?.message
+  const fieldError = (name) => validationErrors[name] ?? state.error?.fieldErrors?.find((f) => f.field === name)?.message
 
   async function submit(e) {
     e.preventDefault()
+    const errors = {}
+    if (form.phone.trim() && !isSriLankanPhone(form.phone)) errors.phone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
+    if (form.email.trim() && !isValidEmail(form.email)) errors.email = 'Enter a valid email address.'
+    setValidationErrors(errors)
+    if (Object.keys(errors).length) return
     setState({ busy: true, error: null })
     const body = { ...Object.fromEntries(FIELDS.map((f) => [f, form[f].trim() || null])), active: form.active, version: supplier?.version }
     try {
@@ -31,7 +38,7 @@ export default function SupplierFormDialog({ supplier, types = [], onClose, onSa
       <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
         <TextField label="Supplier name" required maxLength={120} value={form.name} onChange={set('name')} error={fieldError('name')} />
         <TextField label="Contact person" maxLength={120} value={form.contactPerson} onChange={set('contactPerson')} />
-        <TextField label="Phone number" type="tel" maxLength={30} value={form.phone} onChange={set('phone')} error={fieldError('phone')} placeholder="+94 77 123 4567" />
+        <TextField label="Phone number" type="tel" maxLength={30} value={form.phone} onChange={set('phone')} error={fieldError('phone')} placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." />
         <TextField label="Email" type="email" maxLength={254} value={form.email} onChange={set('email')} error={fieldError('email')} />
         <TextField label="Supplier type" maxLength={60} list="supplier-types" value={form.supplierType} onChange={set('supplierType')} placeholder="e.g. Teddy bear wholesaler" />
         <datalist id="supplier-types">{types.map((t) => <option key={t} value={t} />)}</datalist>

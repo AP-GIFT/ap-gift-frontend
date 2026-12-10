@@ -4,7 +4,7 @@ import { Alert, Button, PasswordField, StatusBadge, TextField } from '../../../c
 import { ROLES } from '../../../constants/roles.js'
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
-import { formatPhone, isSriLankanPhone, normalizePhone } from '../../../utils/phone.js'
+import { formatPhone, isSriLankanPhone, isValidEmail, normalizePhone } from '../../../utils/phone.js'
 import { updateProfile } from '../api/accountApi.js'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
 
@@ -29,8 +29,8 @@ export default function ProfileForm() {
     event.preventDefault()
     const next = {}
     if (form.fullName.trim().length < 2) next.fullName = 'Enter your full name.'
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = 'Enter a valid email address.'
-    if (!isSriLankanPhone(form.phone)) next.phone = 'Enter a Sri Lankan mobile number, for example 077 123 4567.'
+    if (!isValidEmail(form.email)) next.email = 'Enter a valid email address.'
+    if (!isSriLankanPhone(form.phone)) next.phone = 'Use 07XXXXXXXX or +947XXXXXXXX.'
     if (needsPassword && !form.currentPassword) next.currentPassword = 'Enter your current password to confirm.'
     setErrors(next)
     if (Object.keys(next).length) return
