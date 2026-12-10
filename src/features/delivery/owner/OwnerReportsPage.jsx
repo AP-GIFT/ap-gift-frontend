@@ -59,7 +59,7 @@ export default function OwnerReportsPage() {
         {(financial.data?.figures ?? Array(6).fill(null)).map((f, i) => (
           <div key={f?.key ?? i} className="rounded-card border border-border bg-surface p-4">
             <p className="text-small text-muted">{f?.label ?? '…'}</p>
-            <p className="mt-3 font-display text-2xl">{f ? m(f.amount) : ''}</p>
+            <p className="mt-3 text-2xl font-medium">{f ? m(f.amount) : ''}</p>
             <p className="mt-2 text-caption text-muted">{f?.basis}</p>
           </div>
         ))}
@@ -275,7 +275,7 @@ function ProfitTab({ r }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[['Sales value', m(r.salesValue)], ['Estimated profit', `${m(r.estimatedProfit)} · ${percent(r.estimatedMarginPercent)}`],
           ['Actual profit', `${m(r.actualProfit)} · ${percent(r.actualMarginPercent)}`], ['Incomplete costing', `${r.incompleteOrders} of ${r.orders}`]]
-          .map(([k, v]) => <div key={k} className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">{k}</p><p className="mt-2 font-display text-2xl">{v}</p></div>)}
+          .map(([k, v]) => <div key={k} className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">{k}</p><p className="mt-2 text-2xl font-medium">{v}</p></div>)}
       </div>
       <Card className="mt-4 overflow-x-auto p-0">
         {r.rows.length === 0 ? <div className="p-6"><EmptyState title="No confirmed orders in this period" /></div> : (

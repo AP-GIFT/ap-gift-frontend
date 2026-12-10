@@ -212,7 +212,7 @@ export default function OwnerDashboardPage() {
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-muted">{label}</dt>
-                  <dd className="font-display text-2xl">{value}</dd>
+                  <dd className="text-2xl font-medium">{value}</dd>
                 </div>
               ))}
             </dl>

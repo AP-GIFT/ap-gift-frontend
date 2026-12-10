@@ -57,7 +57,7 @@ export default function PurchaseDetailPage() {
 
       <div className="grid gap-3 md:grid-cols-4">
         <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Receiving status</p><StatusBadge className="mt-3" tone={rs.tone}>{rs.label}</StatusBadge></div>
-        <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Total cost</p><p className="mt-3 font-display text-2xl">{money(p.totalCost)}</p></div>
+        <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Total cost</p><p className="mt-3 text-2xl font-medium">{money(p.totalCost)}</p></div>
         <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Units</p><p className="mt-3 text-small">{p.orderedUnits} ordered · {p.acceptedUnits} accepted · {p.damagedUnits} damaged · {p.missingUnits} missing</p></div>
         <div className="rounded-card border border-border bg-surface p-4">
           <p className="text-small text-muted">Supplier payment</p>

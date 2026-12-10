@@ -20,7 +20,7 @@ export function StatCard({ label, value, note, unavailable }) {
       {unavailable ? (
         <p className="mt-3 text-small text-muted">Not available</p>
       ) : (
-        <p className="mt-3 font-display text-2xl text-ink">{value}</p>
+        <p className="mt-3 text-2xl font-medium text-ink">{value}</p>
       )}
       <p className="mt-2 text-caption text-muted">{unavailable ?? note}</p>
     </div>
