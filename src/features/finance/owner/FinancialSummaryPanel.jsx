@@ -9,7 +9,7 @@ function Figure({ label, value, hint }) {
   return (
     <div className="rounded-card border border-border bg-surface p-4">
       <p className="text-small text-muted">{label}</p>
-      <p className="mt-2 font-display text-2xl">{value}</p>
+      <p className="mt-2 text-2xl font-medium">{value}</p>
       {hint && <p className="text-caption text-muted">{hint}</p>}
     </div>
   )
