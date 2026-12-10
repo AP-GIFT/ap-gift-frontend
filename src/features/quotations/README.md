@@ -1,16 +1,21 @@
 # quotations: Custom Quotations and Outsourced Jobs
 
-Owner: Member 5 (GitHub Issue #6). Not implemented yet.
+Owner: Member 5 (GitHub Issue #6).
 
-Suggested layout once work starts:
+| Screen | Route | File |
+|---|---|---|
+| A05 Custom Order Review and Quotation | `/owner/orders/:reference/quotation` | `owner/OwnerQuotationPage.jsx` |
+| A09 Customization and Outsourced Jobs | `/owner/jobs` | `owner/OwnerJobsPage.jsx` |
+| Job details (status, costs, design gate) | `/owner/jobs/:id` | `owner/JobDetailPage.jsx` |
+| Service providers | `/owner/jobs/providers` | `owner/ServiceProvidersPage.jsx` |
+| C18 Customer Quotation Review | `/account/requests/:reference` | `pages/QuotationReviewPage.jsx` |
 
-```text
-quotations/
-  api/         calls to the backend through src/services/api.js
-  components/  components used only by this module
-  pages/       routed screens (register them in src/routes/router.jsx)
-  hooks/
-  utils/
-```
+`/account/requests` redirects to My Orders filtered to custom requests.
 
-Use shared UI from `src/components/ui` and tokens from `src/styles/tokens.css`. Do not import from another module's folder; move truly shared code to `src/components`, `src/hooks` or `src/utils` instead.
+- `api/quotationApi.js`: all Module 5 endpoints.
+- `utils/quotationDraft.js`: editor form state and totals (the server recalculates on save).
+- Mug design panels are Module 3 components (`personalization/owner/OwnerDesignPanel.jsx`), reused as the issue asks.
+- Order data and order status changes go through `features/orders` (Module 4). Owner decline uses the Module 4 status endpoint.
+- The "Costing" card on A05 is a Module 7 slot: it shows Module 5 job costs only; profit stays with Module 7.
+
+Other modules import from `features/quotations/index.js`.

@@ -63,6 +63,11 @@ export default function OrderDetailsPage() {
         <p className="text-caption font-semibold uppercase tracking-wide text-rose">My account / Order details</p>
         <h2 className="mt-1 font-display text-4xl">{order.reference}</h2>
         <p className="text-small text-muted">{ORDER_TYPE_LABEL[order.orderType]} · placed {formatDate(order.placedAt)}</p>
+        {order.orderType === 'CUSTOM' && (
+          <Link to={`/account/requests/${encodeURIComponent(order.reference)}`} className="mt-3 inline-flex h-10 items-center rounded-input border border-rose px-4 text-button text-rose">
+            {order.status === 'AWAITING_CUSTOMER_ACCEPTANCE' ? 'Review Quotation' : 'View Quotations'}
+          </Link>
+        )}
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
