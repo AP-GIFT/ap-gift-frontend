@@ -4,8 +4,10 @@ import { Alert, Button, Card, SelectField, Spinner, TextArea, TextField } from '
 import { useAuth } from '../../../hooks/useAuth.js'
 import { formatMoney } from '../../../utils/format.js'
 import { fetchAddresses } from '../../accounts/api/accountApi.js'
-import { SRI_LANKA_DISTRICTS } from '../../accounts/constants/districts.js'
-import { DeliveryDatePicker, fetchDeliveryAreas } from '../../delivery'
+import {
+  DeliveryDatePicker, deliveryDistricts, fetchDeliveryAreas, findDeliveryDistrict, resolveDeliveryArea,
+  useDebouncedValue,
+} from '../../delivery'
 import { PaymentMethodSelector, usePaymentMethods } from '../../finance'
 import { getCheckoutDraft } from '../../personalization/api/cartApi.js'
 import { useCart } from '../../personalization/context/cartContext.js'
@@ -15,8 +17,11 @@ import { addressText, newCheckoutKey, PAYMENT_METHOD_LABEL } from '../utils/orde
 
 const EMPTY_ADDRESS = { addressLine1: '', addressLine2: '', city: '', district: '', postalCode: '' }
 
+const DELIVERY_ERROR_CODES = ['DELIVERY_AREA_ADDRESS_MISMATCH', 'DELIVERY_DESTINATION_NOT_ELIGIBLE',
+  'DELIVERY_AREA_CAKE_RESTRICTED', 'DELIVERY_AREA_NOT_ELIGIBLE', 'DELIVERY_AREA_REQUIRED']
+
 /** Field-level messages for the first step; the backend repeats every rule. */
-function validateDetails(form, delivery, hasAddresses) {
+function validateDetails(form, delivery, hasAddresses, checkedKey) {
   const e = {}
   if (!form.fullName.trim()) e.fullName = 'Enter your full name.'
   if (!/^\+?[0-9 ()-]{9,20}$/.test(form.phone.trim())) e.phone = 'Enter a valid mobile number.'
@@ -29,9 +34,11 @@ function validateDetails(form, delivery, hasAddresses) {
     if (!form.address.city.trim()) e.city = 'Enter the city or town.'
     if (!form.address.district) e.district = 'Choose the district.'
   }
-  if (!delivery.areaId) e.area = 'Choose a delivery area.'
+  if (delivery.eligible === false) e.area = delivery.message || 'Delivery is not available to this address.'
+  else if (!delivery.areaId || delivery.destinationKey !== checkedKey) {
+    e.area = 'We are still checking delivery for this address. Please try again in a moment.'
+  }
   if (!delivery.date) e.date = 'Choose a delivery date.'
-  if (delivery.eligible === false) e.area = 'This area is not available for delivery.'
   return e
 }
 
@@ -60,23 +67,15 @@ export default function CheckoutPage() {
   const [delivery, setDelivery] = useState({})
 
   const loadDraft = () => getCheckoutDraft().then(setDraft, setLoadError)
-  // Suggest the owner-approved delivery area that matches the address district.
-  const selectAreaFor = (district, areaList = areas) => {
-    const match = district && areaList.find((a) => a.district.toLowerCase() === district.toLowerCase())
-    if (match) setDelivery((d) => ({ ...d, areaId: match.id }))
-  }
-
   useEffect(() => {
     getCheckoutDraft().then(setDraft, setLoadError)
     Promise.all([fetchDeliveryAreas().catch(() => []), fetchAddresses().catch(() => [])]).then(([areaList, list]) => {
       setAreas(areaList)
       setAddresses(list)
-      const preferred = list.find((a) => a.isDefault) ?? list[0]
-      if (preferred) {
-        setForm((f) => ({ ...f, addressId: String(preferred.id) }))
-        const match = areaList.find((a) => a.district.toLowerCase() === preferred.district.toLowerCase())
-        if (match) setDelivery((d) => ({ ...d, areaId: match.id }))
-      }
+      // Prefer the default saved address, but only addresses the shop delivers to; otherwise start a new one.
+      const deliverable = list.filter((a) => resolveDeliveryArea(areaList, a.district, a.city))
+      const preferred = deliverable.find((a) => a.isDefault) ?? deliverable[0]
+      if (preferred) setForm((f) => ({ ...f, addressId: String(preferred.id) }))
     })
   }, [])
 
@@ -84,6 +83,18 @@ export default function CheckoutPage() {
   const setAddress = (patch) => setForm((f) => ({ ...f, address: { ...f.address, ...patch } }))
 
   const savedAddress = addresses.find((a) => String(a.id) === form.addressId)
+  const districts = useMemo(() => deliveryDistricts(areas), [areas])
+  const districtEntry = findDeliveryDistrict(districts, form.address.district)
+  // A district-wide area lets the customer type any town; otherwise only the configured towns can be chosen.
+  const freeTextTown = !districtEntry || Boolean(districtEntry.districtWide)
+  const typedCity = useDebouncedValue(form.address.city)
+  const destination = savedAddress
+    ? { district: savedAddress.district ?? '', town: savedAddress.city ?? '' }
+    : { district: form.address.district, town: freeTextTown ? typedCity : form.address.city }
+  // The address the latest delivery check must match before the customer can continue.
+  const currentKey = savedAddress
+    ? `${destination.district.trim()}|${destination.town.trim()}`
+    : `${form.address.district.trim()}|${form.address.city.trim()}`
   const standard = useMemo(() => draft?.standardItems ?? [], [draft])
   const custom = useMemo(() => draft?.customRequests ?? [], [draft])
   const mixed = standard.length > 0 && custom.length > 0
@@ -138,7 +149,7 @@ export default function CheckoutPage() {
 
   function next() {
     if (step === 0) {
-      const e = validateDetails(form, delivery, addresses.length > 0)
+      const e = validateDetails(form, delivery, addresses.length > 0, currentKey)
       setErrors(e)
       if (Object.keys(e).length > 0) return
     }
@@ -168,6 +179,11 @@ export default function CheckoutPage() {
       setErrors(fieldMap)
       if (['CART_CHANGED', 'PRICE_CHANGED', 'CHECKOUT_NOT_READY', 'STOCK_UNAVAILABLE'].includes(error.code)) {
         loadDraft()
+      }
+      // Address, area or date problems are fixed on the delivery step.
+      if (DELIVERY_ERROR_CODES.includes(error.code) || error.code?.startsWith('DELIVERY_DATE_')) {
+        setErrors((e) => ({ ...e, [error.code.startsWith('DELIVERY_DATE_') ? 'date' : 'area']: error.message }))
+        setStep(0)
       }
     } finally {
       setSubmitting(false)
@@ -225,12 +241,15 @@ export default function CheckoutPage() {
                     <legend className="font-display text-xl">Saved delivery address</legend>
                     {addresses.map((a) => (
                       <label key={a.id} className="mt-2 flex items-start gap-2 text-small">
-                        <input type="radio" name="address" checked={form.addressId === String(a.id)} onChange={() => { set({ addressId: String(a.id) }); selectAreaFor(a.district) }} />
-                        <span>{a.label ? `${a.label} · ` : ''}{addressText(a)}</span>
+                        <input type="radio" name="address" checked={form.addressId === String(a.id)} onChange={() => set({ addressId: String(a.id) })} />
+                        <span>
+                          {a.label ? `${a.label} · ` : ''}{addressText(a)}
+                          {areas.length > 0 && !resolveDeliveryArea(areas, a.district, a.city) && <span className="text-danger"> · Delivery not available</span>}
+                        </span>
                       </label>
                     ))}
                     <label className="mt-2 flex items-center gap-2 text-small">
-                      <input type="radio" name="address" checked={form.addressId === 'new'} onChange={() => { set({ addressId: 'new' }); selectAreaFor(form.address.district) }} />
+                      <input type="radio" name="address" checked={form.addressId === 'new'} onChange={() => set({ addressId: 'new' })} />
                       Use a new address
                     </label>
                   </fieldset>
@@ -239,10 +258,26 @@ export default function CheckoutPage() {
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <TextField label="Address line" required className="md:col-span-2" value={form.address.addressLine1} error={errors.addressLine1} onChange={(e) => setAddress({ addressLine1: e.target.value })} />
                     <TextField label="Address line 2 (optional)" className="md:col-span-2" value={form.address.addressLine2} onChange={(e) => setAddress({ addressLine2: e.target.value })} />
-                    <TextField label="City or town" required value={form.address.city} error={errors.city} onChange={(e) => setAddress({ city: e.target.value })} />
                     <SelectField label="District" required value={form.address.district} error={errors.district}
-                      options={[{ value: '', label: 'Choose district' }, ...SRI_LANKA_DISTRICTS.map((d) => ({ value: d, label: d }))]}
-                      onChange={(e) => { setAddress({ district: e.target.value }); selectAreaFor(e.target.value) }} />
+                      disabled={districts.length === 0}
+                      options={[{ value: '', label: districts.length ? 'Choose district' : 'No delivery districts yet' },
+                        ...districts.map((d) => ({ value: d.district, label: d.district }))]}
+                      onChange={(e) => setAddress({ district: e.target.value, city: '' })} />
+                    {freeTextTown ? (
+                      <TextField label="City or town" required value={form.address.city} error={errors.city}
+                        disabled={!form.address.district} list="checkout-delivery-towns"
+                        hint={districtEntry ? `We deliver anywhere in ${districtEntry.district}.` : 'Choose the district first.'}
+                        onChange={(e) => setAddress({ city: e.target.value })} />
+                    ) : (
+                      <SelectField label="City or town" required value={form.address.city} error={errors.city}
+                        options={[{ value: '', label: 'Choose city or town' }, ...districtEntry.towns.map((t) => ({ value: t.name, label: t.name }))]}
+                        onChange={(e) => setAddress({ city: e.target.value })} />
+                    )}
+                    {freeTextTown && districtEntry?.towns.length > 0 && (
+                      <datalist id="checkout-delivery-towns">
+                        {districtEntry.towns.map((t) => <option key={t.name} value={t.name} />)}
+                      </datalist>
+                    )}
                     <TextField label="Postal code (if applicable)" value={form.address.postalCode} onChange={(e) => setAddress({ postalCode: e.target.value })} />
                   </div>
                 )}
@@ -319,9 +354,16 @@ export default function CheckoutPage() {
             <Card>
               <h2 className="text-xl">Delivery date</h2>
               <div className="mt-3">
-                <DeliveryDatePicker variantIds={variantIds} value={delivery} onChange={setDelivery}
+                <DeliveryDatePicker variantIds={variantIds} value={delivery} onChange={setDelivery} showArea={false}
+                  district={destination.district} town={destination.town}
                   dateNote={custom.length > 0 ? 'Standard gifts are scheduled for this date; for custom requests it is a requested date the owner confirms.' : undefined} />
               </div>
+              {standardTotal && (
+                <p className="mt-3 flex justify-between text-small">
+                  <span className="text-muted">Standard order total</span>
+                  <span className="font-semibold text-ink">{formatMoney(standardTotal)}</span>
+                </p>
+              )}
               {errors.area && <p className="mt-2 text-small text-danger">{errors.area}</p>}
               {errors.date && <p className="mt-2 text-small text-danger">{errors.date}</p>}
             </Card>
