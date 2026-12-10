@@ -15,7 +15,7 @@ export default function OrderSummary({ summary, authenticated }) {
   const hasStandard = summary.standardItemCount > 0
   const hasCustom = summary.customRequestCount > 0
   return (
-    <aside className="rounded-card border border-border bg-surface p-5 lg:sticky lg:top-6">
+    <aside className="rounded-card border border-border bg-surface p-5 lg:sticky lg:top-36">
       <h2 className="font-display text-2xl">Order summary</h2>
       <div className="mt-3 divide-y divide-border">
         {hasStandard && <Row label="Standard product subtotal" value={money(summary.standardSubtotal)} />}
