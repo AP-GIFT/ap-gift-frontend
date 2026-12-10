@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Alert, Button, Card, EmptyState, SelectField, Spinner, TextField } from '../../../components/ui'
+import { PATHS } from '../../../constants/routes.js'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatDate, formatMoney } from '../../../utils/format.js'
 import { emptyParcelArt, emptySearchArt } from '../../../assets/illustrations/index.js'
@@ -13,7 +14,7 @@ import { deliveryDateText, ORDER_STATUS } from '../utils/orderFormat.js'
 const TYPES = [{ value: '', label: 'All' }, { value: 'STANDARD', label: 'Standard Orders' }, { value: 'CUSTOM', label: 'Custom Requests' }]
 
 /** C17 My Orders: the customer's standard orders and custom requests. */
-export default function MyOrdersPage() {
+export default function MyOrdersPage({ ordersPath = PATHS.ACCOUNT_ORDERS }) {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const status = params.get('status') ?? ''
@@ -67,7 +68,7 @@ export default function MyOrdersPage() {
             <dt className="text-muted">Delivery</dt><dd>{deliveryDateText(o.deliveryDate, o.deliveryDateKind)}</dd>
           </dl>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link to={encodeURIComponent(o.reference)} className="inline-flex h-10 items-center rounded-input border border-rose px-4 text-button text-rose">View Details</Link>
+            <Link to={`${ordersPath}/${encodeURIComponent(o.reference)}`} className="inline-flex h-10 items-center rounded-input border border-rose px-4 text-button text-rose">View Details</Link>
             {o.designApprovalRequired && <Link to="/account/designs" className="inline-flex h-10 items-center px-2 text-button text-rose">Design Approvals</Link>}
           </div>
         </Card>

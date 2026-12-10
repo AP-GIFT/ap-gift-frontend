@@ -13,6 +13,7 @@ export const PATHS = Object.freeze({
   ACCOUNT_ADDRESSES: '/account/addresses',
   ACCOUNT_PASSWORD: '/account/password',
   ACCOUNT_ORDERS: '/account/orders', // Module 4 (C17)
+  MY_ORDERS: '/my-orders',
   ACCOUNT_REQUESTS: '/account/requests', // Module 5 (custom quotations)
   // Catalog (Module 2)
   PRODUCTS: '/products',

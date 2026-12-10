@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Alert, Button, Card, Spinner } from '../../../components/ui'
+import { PATHS } from '../../../constants/routes.js'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatDate, formatMoney } from '../../../utils/format.js'
 import {
@@ -58,8 +59,9 @@ function BankTransferSection({ order, onChanged }) {
 }
 
 /** C17 Customer Order Details (standard orders and custom requests). */
-export default function OrderDetailsPage() {
+export default function OrderDetailsPage({ standalone = false }) {
   const { reference } = useParams()
+  const ordersPath = standalone ? PATHS.MY_ORDERS : PATHS.ACCOUNT_ORDERS
   const { data: order, error, loading, reload } = useRemote(() => fetchMyOrder(reference), reference)
   if (error) return <Alert tone="error">{error.status === 404 ? 'We could not find this order in your account.' : error.message}</Alert>
   if (!order || loading && !order) return <Spinner label="Loading order" />
@@ -67,7 +69,9 @@ export default function OrderDetailsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-caption font-semibold uppercase tracking-wide text-rose">My account / Order details</p>
+        <p className="text-caption font-semibold uppercase tracking-wide text-rose">
+          <Link to={ordersPath} className="hover:underline">{standalone ? 'My Orders' : 'My account'}</Link> / Order details
+        </p>
         <h2 className="mt-1 font-display text-4xl">{order.reference}</h2>
         <p className="text-small text-muted">{ORDER_TYPE_LABEL[order.orderType]} · placed {formatDate(order.placedAt)}</p>
         {order.orderType === 'CUSTOM' && (

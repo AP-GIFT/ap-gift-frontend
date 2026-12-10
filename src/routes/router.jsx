@@ -39,6 +39,7 @@ import GiftBoxBuilderPage from '../features/personalization/pages/GiftBoxBuilder
 import MyDesignsPage from '../features/personalization/pages/MyDesignsPage.jsx'
 import SpecialRequestPage from '../features/personalization/pages/SpecialRequestPage.jsx'
 import CheckoutPage from '../features/orders/pages/CheckoutPage.jsx'
+import CustomerOrdersPage from '../features/orders/pages/CustomerOrdersPage.jsx'
 import MyOrdersPage from '../features/orders/pages/MyOrdersPage.jsx'
 import OrderConfirmationPage from '../features/orders/pages/OrderConfirmationPage.jsx'
 import OrderDetailsPage from '../features/orders/pages/OrderDetailsPage.jsx'
@@ -101,6 +102,8 @@ export const router = createBrowserRouter(withErrorElements([
           { path: 'verify-phone', element: <VerifyPhonePage /> },
           { path: 'checkout', element: <CheckoutPage /> },
           { path: 'checkout/confirmation', element: <OrderConfirmationPage /> },
+          { path: 'my-orders', element: <CustomerOrdersPage /> },
+          { path: 'my-orders/:reference', element: <OrderDetailsPage standalone /> },
           {
             path: 'account',
             element: <AccountLayout />,

@@ -35,6 +35,7 @@ const MAIN_NAV = [
     category: "gift-boxes",
   },
   { to: PATHS.GIFT_BOX, label: "Build a Gift Box" },
+  { to: PATHS.MY_ORDERS, label: "My Orders" },
   { to: PATHS.TRACKING, label: 'Order Tracking' },
   { to: PATHS.CONTACT, label: "Contact / WhatsApp" },
 ];
