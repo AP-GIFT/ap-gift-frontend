@@ -164,7 +164,7 @@ export default function CatalogPage() {
             {/* Module 3 links its bulk purchase inquiry form here. */}
             <a href="/contact" className="inline-flex h-11 items-center rounded-input border border-rose bg-surface px-5 text-button text-rose">Contact us →</a>
           </div>
-          <p className="mt-6 text-caption text-muted">Allow a minimum of 3 working days. No deliveries on Sundays or public holidays. Custom requests require owner review.</p>
+          <p className="mt-6 text-caption text-muted">Allow a minimum of 3 working days. Unavailable delivery dates are shown at checkout. Custom requests require owner review.</p>
         </section>
       </div>
     </div>

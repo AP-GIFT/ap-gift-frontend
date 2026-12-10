@@ -132,7 +132,7 @@ export default function SpecialRequestPage() {
             <p className="font-display text-2xl text-rose">We’ll look into it, with care.</p>
             <p className="mt-3 text-small">We will check whether your requested item can be sourced. Availability, price and delivery will be confirmed by the owner.</p>
             <p className="mt-3 text-caption text-muted">A special item is added to your draft box as a pending quotation request, not as a confirmed purchase.</p>
-            <p className="mt-3 text-caption text-muted">Minimum 3 working days. Sundays and public holidays are unavailable. The owner confirms sourcing and delivery feasibility.</p>
+            <p className="mt-3 text-caption text-muted">Minimum 3 working days. Unavailable delivery dates are shown when you choose a date. The owner confirms sourcing and delivery feasibility.</p>
             <p className="mt-3 text-caption text-muted">No login needed to add a request. Login or register before checkout.</p>
           </aside>
         </div>

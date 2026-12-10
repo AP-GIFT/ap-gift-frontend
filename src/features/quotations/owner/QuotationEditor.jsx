@@ -122,7 +122,7 @@ export default function QuotationEditor({ state, onChange, disabled, onCheckAvai
             hint="Outsourced lead time" onChange={(e) => set({ extraPreparationDays: e.target.value })} />
           <Button variant="secondary" className="sm:mt-8" loading={checking} onClick={onCheckAvailability}>Check Availability</Button>
         </div>
-        <p className="mt-2 text-caption text-muted">Sundays, holidays and closed dates are unavailable. Delivery area rules come from Delivery settings.</p>
+        <p className="mt-2 text-caption text-muted">Delivery days, holidays, closed dates and area rules come from Delivery settings.</p>
         <TextArea label="Owner message shown to the customer" rows={3} maxLength={1000} className="mt-3" value={state.ownerMessage} disabled={disabled} onChange={(e) => set({ ownerMessage: e.target.value })} />
       </section>
 

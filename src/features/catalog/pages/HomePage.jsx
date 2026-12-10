@@ -181,7 +181,7 @@ export default function HomePage() {
             <div className="mt-6 rounded-card bg-rose-pale p-5">
               <p className="font-medium text-rose">A little planning makes it perfect.</p>
               <p className="mt-2 text-small text-ink">
-                Allow a minimum of 3 working days. Sundays and public holidays are unavailable for delivery.
+                Allow a minimum of 3 working days. Unavailable delivery dates are shown at checkout.
               </p>
             </div>
           </div>

@@ -9,9 +9,9 @@ import { addMonths, monthStart, shortDate } from '../utils/deliveryDates.js'
 import AreaFormDialog from './AreaFormDialog.jsx'
 import CouriersPanel from './CouriersPanel.jsx'
 
-const DAYS_OPTIONS = [
-  { value: 'true', label: 'Monday through Saturday' },
-  { value: 'false', label: 'Monday through Friday' },
+const ON_OFF_OPTIONS = [
+  { value: 'true', label: 'Enabled' },
+  { value: 'false', label: 'Disabled' },
 ]
 const TYPE_OPTIONS = [
   { value: 'SHOP_CLOSURE', label: 'Shop closure' },
@@ -41,7 +41,7 @@ export default function DeliverySettingsPanel() {
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_382px]">
         <div className="flex flex-col gap-4">
-          <SchedulingRules settings={settings} onSaved={setSettings} />
+          <SchedulingRules settings={settings} onSaved={(updated) => { setSettings(updated); reload() }} />
           <ServiceAreas areas={settings.areas} onChanged={reload} />
           <CouriersPanel />
         </div>
@@ -55,6 +55,8 @@ function SchedulingRules({ settings, onSaved }) {
   const initial = () => ({
     minLeadWorkingDays: String(settings.minLeadWorkingDays),
     saturdayDeliveries: String(settings.saturdayDeliveries),
+    sundayDeliveries: String(settings.sundayDeliveries),
+    publicHolidayDeliveries: String(settings.publicHolidayDeliveries),
     bookingHorizonDays: String(settings.bookingHorizonDays),
     nearbyOnlyCategorySlugs: settings.nearbyOnlyCategorySlugs.join(', '),
   })
@@ -70,6 +72,8 @@ function SchedulingRules({ settings, onSaved }) {
       const updated = await updateDeliverySettings({
         minLeadWorkingDays: Number(form.minLeadWorkingDays),
         saturdayDeliveries: form.saturdayDeliveries === 'true',
+        sundayDeliveries: form.sundayDeliveries === 'true',
+        publicHolidayDeliveries: form.publicHolidayDeliveries === 'true',
         bookingHorizonDays: Number(form.bookingHorizonDays),
         nearbyOnlyCategorySlugs: form.nearbyOnlyCategorySlugs.split(',').map((s) => s.trim()).filter(Boolean),
         version: settings.version,
@@ -93,10 +97,13 @@ function SchedulingRules({ settings, onSaved }) {
           value={form.minLeadWorkingDays} onChange={set('minLeadWorkingDays')} error={fieldError('minLeadWorkingDays')}
           hint="Business rule: at least 3 working days. Longer product preparation times are added automatically." />
         <div className="grid gap-3 sm:grid-cols-2">
-          <SelectField label="Available delivery days" value={form.saturdayDeliveries} onChange={set('saturdayDeliveries')} options={DAYS_OPTIONS} />
-          <ReadOnlyField label="Sunday deliveries" value="Disabled" />
+          <SelectField label="Saturday deliveries" value={form.saturdayDeliveries} onChange={set('saturdayDeliveries')} options={ON_OFF_OPTIONS} />
+          <SelectField label="Sunday deliveries" value={form.sundayDeliveries} onChange={set('sundayDeliveries')} options={ON_OFF_OPTIONS} />
         </div>
-        <ReadOnlyField label="Public holiday deliveries" value="Disabled · use approved calendar dates" />
+        <div className="flex flex-col gap-1">
+          <SelectField label="Public holiday deliveries" value={form.publicHolidayDeliveries} onChange={set('publicHolidayDeliveries')} options={ON_OFF_OPTIONS} />
+          <p className="text-caption text-muted">Public holidays are the dates you add under Blocked Dates. Shop closures stay unavailable either way.</p>
+        </div>
         <TextField label="Booking period (days ahead)" type="number" min={14} max={365} value={form.bookingHorizonDays}
           onChange={set('bookingHorizonDays')} error={fieldError('bookingHorizonDays')} hint="How far ahead customers can request a date." />
         <TextField label="Nearby-only categories" value={form.nearbyOnlyCategorySlugs} onChange={set('nearbyOnlyCategorySlugs')}
@@ -110,15 +117,6 @@ function SchedulingRules({ settings, onSaved }) {
         </div>
       </form>
     </Card>
-  )
-}
-
-function ReadOnlyField({ label, value }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-label text-ink">{label}</p>
-      <p className="flex h-11 items-center rounded-input border border-border bg-cream px-4 text-small text-muted">{value}</p>
-    </div>
   )
 }
 
