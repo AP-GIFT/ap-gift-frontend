@@ -5,10 +5,17 @@ import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { formatPhone } from '../../../utils/phone.js'
 import { fetchAddresses } from '../api/accountApi.js'
+import { useBusinessInfo } from '../hooks/useBusinessInfo.js'
+
+function whatsappLink(number) {
+  const digits = (number ?? '').replace(/\D/g, '').replace(/^0/, '94')
+  return digits ? `https://wa.me/${digits}` : null
+}
 
 /** C16 overview: account summary, default address and shortcuts. */
 export default function AccountOverviewPage() {
   const { user } = useAuth()
+  const { data: businessInfo } = useBusinessInfo()
   const [addresses, setAddresses] = useState({ loading: true, items: [], error: null })
 
   useEffect(() => {
@@ -74,6 +81,40 @@ export default function AccountOverviewPage() {
           </Link>
         </Card>
       </div>
+      <Card className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-2xl">Need help?</h2>
+          <p className="mt-1 text-small text-muted">
+            Contact {businessInfo?.businessName ?? 'the shop'} about an order, delivery or a personalized gift.
+          </p>
+        </div>
+        {(businessInfo?.contactPhone || businessInfo?.whatsappNumber) ? (
+          <div className="flex flex-wrap gap-4 text-label">
+            {businessInfo.contactPhone && (
+              <a
+                className="text-rose hover:underline"
+                href={`tel:${businessInfo.contactPhone.replace(/\s/g, '')}`}
+              >
+                Call {formatPhone(businessInfo.contactPhone)}
+              </a>
+            )}
+            {businessInfo.whatsappNumber && (
+              <a
+                className="text-rose hover:underline"
+                href={whatsappLink(businessInfo.whatsappNumber)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp {formatPhone(businessInfo.whatsappNumber)}
+              </a>
+            )}
+          </div>
+        ) : (
+          <Link to={PATHS.CONTACT} className="text-label text-rose hover:underline">
+            View contact details
+          </Link>
+        )}
+      </Card>
     </div>
   )
 }
