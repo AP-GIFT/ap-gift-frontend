@@ -7,7 +7,7 @@ import CategoryTiles from '../components/CategoryTiles.jsx'
 import ProductCard, { ProductCardSkeleton, ProductGrid } from '../components/ProductCard.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import { useRemote } from '../hooks/useRemote.js'
-import { categoryIllustration, emptyParcelArt, heroArt } from '../../../assets/illustrations/index.js'
+import { categoryIllustration, emptyParcelArt, heroArt, heroArtSmall } from '../../../assets/illustrations/index.js'
 
 const OCCASION_CARDS = [
   { n: '01', occasion: 'VALENTINES', title: 'Valentine gifts', line: 'A little more love.', tone: 'bg-rose-pale' },
@@ -51,9 +51,18 @@ export default function HomePage() {
 
   return (
     <div className="-mt-8 md:-mt-12">
-      <FullBleed className="bg-rose-pale">
-        <div className="grid items-center gap-8 md:grid-cols-2">
-          <div>
+      <section className="relative -mx-4 overflow-hidden bg-rose-pale md:-mx-8">
+        <img
+          src={heroArt}
+          srcSet={`${heroArtSmall} 900w, ${heroArt} 1600w`}
+          sizes="100vw"
+          alt="A rose bouquet, gift boxes and cream teddy bears with satin bows"
+          fetchPriority="high"
+          className="absolute inset-0 hidden size-full object-cover object-right lg:block"
+        />
+        <div className="absolute inset-y-0 left-0 hidden w-3/5 bg-linear-to-r from-rose-pale via-rose-pale/80 to-transparent lg:block" aria-hidden="true" />
+        <div className="relative px-4 py-12 md:px-8 md:py-16 lg:min-h-[32rem] lg:py-20 xl:min-h-[36rem]">
+          <div className="max-w-xl lg:w-[45%]">
             <p className="text-caption font-semibold uppercase tracking-wide text-rose">
               Thoughtfully chosen. Lovingly given.
             </p>
@@ -72,15 +81,14 @@ export default function HomePage() {
             </div>
             <p className="mt-6 text-caption text-muted">Made for your moments, here in Sri Lanka.</p>
           </div>
-          <div>
-            <img src={heroArt} alt="A pink teddy bear holding a heart, with a rose bouquet, a gift box and a name mug" className="aspect-[4/3] w-full rounded-feature object-cover" />
-            <div className="mt-3 flex justify-between text-caption">
-              <span className="font-semibold uppercase tracking-wide text-rose">The little joys collection</span>
-              <span className="text-muted">A little something, just for them.</span>
-            </div>
-          </div>
+          <img
+            src={heroArtSmall}
+            alt=""
+            className="mt-8 aspect-[16/9] w-full rounded-feature object-cover object-right lg:hidden"
+          />
         </div>
-      </FullBleed>
+      </section>
+
 
       <FullBleed className="bg-cream">
         <div className="flex flex-wrap items-end justify-between gap-2">

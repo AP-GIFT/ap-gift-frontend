@@ -9,7 +9,7 @@ export default function ProductGallery({ images, name, selectedVariantId }) {
   const current = images.find((i) => i.id === chosen) ?? variantImage ?? images[0]
   return (
     <div>
-      <ProductImage image={current} alt={name} eager className="aspect-[5/4] w-full rounded-card" />
+      <ProductImage image={current} alt={name} eager className="aspect-square w-full rounded-card" />
       {images.length > 1 && (
         <ul className="mt-3 flex gap-3 overflow-x-auto">
           {images.map((image, index) => (
