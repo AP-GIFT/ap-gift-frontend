@@ -7,6 +7,7 @@ import CategoryTiles from '../components/CategoryTiles.jsx'
 import ProductCard, { ProductCardSkeleton, ProductGrid } from '../components/ProductCard.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import { useRemote } from '../hooks/useRemote.js'
+import { categoryIllustration, emptyParcelArt, heroArt } from '../../../assets/illustrations/index.js'
 
 const OCCASION_CARDS = [
   { n: '01', occasion: 'VALENTINES', title: 'Valentine gifts', line: 'A little more love.', tone: 'bg-rose-pale' },
@@ -47,7 +48,6 @@ export default function HomePage() {
   const categories = useRemote(fetchCategories, 'categories')
   const highlights = useRemote(loadHighlights, 'highlights')
   const { data: business } = useBusinessInfo()
-  const heroImage = highlights.data?.find((p) => p.image)?.image
 
   return (
     <div className="-mt-8 md:-mt-12">
@@ -73,7 +73,7 @@ export default function HomePage() {
             <p className="mt-6 text-caption text-muted">Made for your moments, here in Sri Lanka.</p>
           </div>
           <div>
-            <ProductImage image={heroImage} alt="A gift from AP Gift" eager className="aspect-[4/3] w-full rounded-feature" />
+            <img src={heroArt} alt="A pink teddy bear holding a heart, with a rose bouquet, a gift box and a name mug" className="aspect-[4/3] w-full rounded-feature object-cover" />
             <div className="mt-3 flex justify-between text-caption">
               <span className="font-semibold uppercase tracking-wide text-rose">The little joys collection</span>
               <span className="text-muted">A little something, just for them.</span>
@@ -133,7 +133,7 @@ export default function HomePage() {
 
       <FullBleed className="bg-cream">
         <div className="grid items-center gap-8 rounded-feature bg-rose-pale p-6 md:grid-cols-2 md:p-10">
-          <ProductImage image={highlights.data?.find((p) => p.giftBoxEligible && p.image)?.image} alt="Gift box" className="aspect-[4/3] w-full rounded-card" />
+          <ProductImage image={highlights.data?.find((p) => p.giftBoxEligible && p.image)?.image} alt="Gift box" fallbackSrc={categoryIllustration('gift-boxes')} className="aspect-[4/3] w-full rounded-card" />
           <div>
             <p className="text-caption font-semibold uppercase tracking-wide text-rose">A box full of you</p>
             <h2 className="mt-3 text-3xl md:text-4xl">Their favourites. Your personal touch.</h2>
@@ -215,11 +215,17 @@ export default function HomePage() {
               Contact us ↗
             </Link>
           </div>
-          <div className="rounded-card bg-rose-pale p-6">
-            <p className="font-display text-2xl">Already sent a little joy?</p>
-            <p className="mt-3 text-small text-muted">
-              Order tracking with your order reference and verified phone number opens with the delivery module.
-            </p>
+          <div className="grid items-center gap-4 rounded-card bg-rose-pale p-6 sm:grid-cols-[1fr_auto]">
+            <div>
+              <p className="font-display text-2xl">Already sent a little joy?</p>
+              <p className="mt-3 text-small text-muted">
+                Follow your gift with your order reference and phone number.
+              </p>
+              <Link to="/tracking" className="mt-4 inline-block text-small font-medium text-rose hover:underline">
+                Track an order →
+              </Link>
+            </div>
+            <img src={emptyParcelArt} alt="" className="hidden w-40 rounded-card sm:block" />
           </div>
         </div>
       </FullBleed>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { cn } from '../../../utils/cn.js'
+import { categoryIllustration } from '../../../assets/illustrations/index.js'
 import ProductImage from './ProductImage.jsx'
 
 /** Category shortcuts (C01 "Find their kind of happy", C02 category strip). */
@@ -19,6 +20,7 @@ export default function CategoryTiles({ categories, activeSlug, className }) {
             <ProductImage
               image={category.imageUrl ? { url: category.imageUrl, altText: category.name } : null}
               alt={category.name}
+              fallbackSrc={categoryIllustration(category.slug)}
               className="aspect-[4/3] w-full rounded-input"
             />
             <span className="px-1 pb-1 leading-tight">{category.name}</span>

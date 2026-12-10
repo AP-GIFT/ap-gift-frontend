@@ -40,7 +40,7 @@ export default function OwnerSuppliersPage() {
   }
 
   const data = suppliers.data
-  const financeNote = data?.content.some((s) => s.outstandingBalance !== null) ? null : 'Balances arrive with payments (Module 7).'
+  const financeNote = data?.content.some((s) => s.outstandingBalance !== null) ? null : 'Supplier balances are unavailable right now.'
 
   return (
     <div>
@@ -101,7 +101,7 @@ export default function OwnerSuppliersPage() {
                 <td className="px-4 py-3">{s.phone ?? '—'}</td>
                 <td className="px-4 py-3">{s.supplierType ?? '—'}</td>
                 <td className="px-4 py-3">{money(s.totalPurchases)}</td>
-                <td className="px-4 py-3">{s.outstandingBalance === null ? <span className="text-muted">Not connected</span> : money(s.outstandingBalance)}</td>
+                <td className="px-4 py-3">{s.outstandingBalance === null ? <span className="text-muted">Unavailable</span> : money(s.outstandingBalance)}</td>
                 <td className="px-4 py-3"><StatusBadge tone={s.active ? 'success' : 'neutral'}>{s.active ? 'Active' : 'Inactive'}</StatusBadge></td>
                 <td className="px-4 py-3">
                   <div className="flex gap-3">

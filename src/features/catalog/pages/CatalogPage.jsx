@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Alert, Button } from '../../../components/ui'
+import { emptySearchArt } from '../../../assets/illustrations/index.js'
 import PageHeader from '../../accounts/components/PageHeader.jsx'
 import { fetchCategories, fetchFacets, fetchProducts } from '../api/catalogApi.js'
 import CatalogFilters from '../components/CatalogFilters.jsx'
@@ -130,6 +131,7 @@ export default function CatalogPage() {
             )}
             {data && data.content.length === 0 && (
               <div className="rounded-card border border-border bg-surface p-8 text-center">
+                <img src={emptySearchArt} alt="" className="mx-auto mb-4 w-56 max-w-full rounded-card" />
                 <p className="font-display text-2xl">{searching ? `No matches for “${filters.q}”` : 'No gifts match these filters'}</p>
                 <p className="mt-2 text-small text-muted">Try fewer filters, a different word, or explore a category below.</p>
                 <Button variant="secondary" className="mt-6" onClick={() => setSearchParams({})}>Clear search and filters</Button>

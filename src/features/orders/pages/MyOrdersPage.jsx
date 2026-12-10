@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { Alert, Button, Card, EmptyState, SelectField, Spinner, TextField } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatDate, formatMoney } from '../../../utils/format.js'
+import { emptyParcelArt, emptySearchArt } from '../../../assets/illustrations/index.js'
+import ProductImage from '../../catalog/components/ProductImage.jsx'
 import { PaymentStatusBadge } from '../../finance'
 import { fetchMyOrders } from '../api/orderApi.js'
 import OrderStatusBadge from '../components/OrderStatusBadge.jsx'
@@ -45,13 +47,13 @@ export default function MyOrdersPage() {
       {orders.error && <Alert tone="error">{orders.error.message}</Alert>}
       {!data && orders.loading && <Spinner label="Loading orders" />}
       {data && data.content.length === 0 && (
-        <EmptyState title={q || status || type ? 'No orders match your search' : 'No orders yet'}
+        <EmptyState image={q || status || type ? emptySearchArt : emptyParcelArt} title={q || status || type ? 'No orders match your search' : 'No orders yet'}
           description="Gifts you order and requests you submit will appear here." />
       )}
       {data?.content.map((o) => (
         <Card key={o.reference}>
           <div className="flex gap-4">
-            {o.imageUrl ? <img src={o.imageUrl} alt="" className="h-16 w-16 rounded-input object-cover" /> : <div className="h-16 w-16 rounded-input bg-cream" aria-hidden="true" />}
+            <ProductImage image={o.imageUrl ? { url: o.imageUrl } : null} alt="" className="h-16 w-16 shrink-0 rounded-input" />
             <div className="min-w-0">
               <p className="text-caption text-rose">{o.reference}</p>
               <p className="font-semibold text-ink">{o.itemSummary}</p>

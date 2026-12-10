@@ -23,4 +23,4 @@ Rules kept by this module:
 - No token is ever stored in localStorage or sessionStorage. The refresh token is an HttpOnly cookie.
 - Verification codes and reset links are delivered by backend providers. In development the backend logs them
   (`DevDeliveryNotice` explains this); the frontend never shows or fakes a code.
-- Screens for other modules are integration slots (`src/pages/IntegrationSlotPage.jsx`), not mock data.
+- All eight modules are connected; screens show real API data and honest empty or unavailable states, never mock data.

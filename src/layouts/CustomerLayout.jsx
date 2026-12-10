@@ -9,6 +9,7 @@ import {
 } from "react-router";
 import { ROLES } from "../constants/roles.js";
 import { PATHS } from "../constants/routes.js";
+import { logoMark } from "../assets/illustrations/index.js";
 import CartButton from "../features/personalization/components/CartButton.jsx";
 import CartProvider from "../features/personalization/context/CartProvider.jsx";
 import { useBusinessInfo } from "../features/accounts/hooks/useBusinessInfo.js";
@@ -42,12 +43,15 @@ function Logo() {
   return (
     <Link
       to={PATHS.HOME}
-      className="flex flex-col leading-none"
+      className="flex items-center gap-2 leading-none"
       aria-label="AP Gift and Teddy Bears home"
     >
-      <span className="font-display text-2xl text-rose">AP Gift</span>
-      <span className="mt-1 text-[0.625rem] font-semibold tracking-wide text-ink">
-        AND TEDDY BEARS
+      <img src={logoMark} alt="" className="size-10 shrink-0" />
+      <span className="flex flex-col">
+        <span className="font-display text-2xl text-rose">AP Gift</span>
+        <span className="mt-1 text-[0.625rem] font-semibold tracking-wide text-ink">
+          AND TEDDY BEARS
+        </span>
       </span>
     </Link>
   );

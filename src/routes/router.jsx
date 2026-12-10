@@ -52,8 +52,6 @@ import ServiceProvidersPage from '../features/quotations/owner/ServiceProvidersP
 import QuotationReviewPage from '../features/quotations/pages/QuotationReviewPage.jsx'
 import { OwnerDeliveriesPage, OwnerReportsPage, TrackingPage } from '../features/delivery'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
-import SetupPage from '../pages/SetupPage.jsx'
-import SignInPendingPage from '../pages/SignInPendingPage.jsx'
 import RequireRole from './RequireRole.jsx'
 
 
@@ -74,8 +72,7 @@ export const router = createBrowserRouter([
       { path: 'products', element: <CatalogPage /> },
       { path: 'search', element: <CatalogPage /> },
       { path: 'products/:slug', element: <ProductDetailPage /> },
-      { path: 'setup', element: <SetupPage /> },
-      { path: 'sign-in', element: <SignInPendingPage /> },
+      { path: 'sign-in', element: <Navigate to="/login" replace /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },

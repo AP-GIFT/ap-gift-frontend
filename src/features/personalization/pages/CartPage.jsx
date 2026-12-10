@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Alert, Button, Spinner, StatusBadge } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth.js'
 import ProductImage from '../../catalog/components/ProductImage.jsx'
+import { emptyCartArt } from '../../../assets/illustrations/index.js'
 import EditOptionsDialog from '../components/EditOptionsDialog.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import QuantityStepper from '../components/QuantityStepper.jsx'
@@ -142,6 +143,7 @@ export default function CartPage() {
       <div>
         {header}
         <div className="mt-8 rounded-card border border-border bg-surface p-10 text-center">
+          <img src={emptyCartArt} alt="" className="mx-auto mb-6 w-64 max-w-full rounded-card" />
           <p className="font-display text-3xl">Your cart is waiting for its first gift.</p>
           <p className="mt-3 text-small text-muted">Browse our gifts, build a gift box or ask us to source something special.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

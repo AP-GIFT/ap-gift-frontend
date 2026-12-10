@@ -85,3 +85,28 @@ How sign-in works in the browser:
 - Requests send `withCredentials` and `X-Requested-With`; the backend rejects refresh/logout without them (CSRF protection). The frontend origin must be listed in the backend `CORS_ALLOWED_ORIGINS`.
 - Guests can browse without signing in. Only `/account/*`, `/verify-phone` and `/owner/*` are protected (`src/routes/RequireRole.jsx`); the backend still enforces every permission.
 - Use `useAuth()` (`src/hooks/useAuth.js`) for `status`, `user`, `login`, `logout`.
+
+## Final integration (2026-12-10)
+
+All eight modules are connected to the real backend API; the temporary `/setup` page and placeholder pages were
+removed (`/sign-in` now redirects to `/login`). Guests no longer call `/auth/refresh` on every page load: a
+non-secret `apg_has_session` flag in `localStorage` marks browsers that signed in (the refresh token itself stays
+in the HttpOnly cookie).
+
+### Checks
+
+```powershell
+npm ci
+npm run lint
+npm run build      # output in dist\ (one >500 kB chunk warning; not an error)
+```
+
+There is no frontend unit test runner configured; behaviour is covered by the backend integration tests and the
+manual checklist in `../project-docs/MANUAL_TEST_CHECKLIST.md`.
+
+### Deployment preparation (Vercel, not deployed)
+
+`vercel.json` builds with Vite, serves `dist`, rewrites every path to `index.html` (client-side routes) and adds
+basic security headers. Set `VITE_API_BASE_URL` in the Vercel project to the deployed API, for example
+`https://<render-service>.onrender.com/api/v1`. See `../project-docs/DEPLOYMENT.md` for the cookie/same-site
+choice that must be made before going live.

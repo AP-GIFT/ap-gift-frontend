@@ -41,7 +41,7 @@ export default function SupplierDetailPage() {
         <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Total purchases</p><p className="mt-3 font-display text-2xl">{money(s.totalPurchases)}</p><p className="text-caption text-muted">{s.purchaseCount} purchase(s), cancelled excluded</p></div>
         <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Last purchase</p><p className="mt-3 text-small">{s.lastPurchaseDate ? formatDate(s.lastPurchaseDate) : '—'}</p></div>
         <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Outstanding balance</p>
-          {s.financeConnected ? <p className="mt-3 font-display text-2xl">{money(s.outstandingBalance)}</p> : <p className="mt-3 text-small text-muted">Not connected yet (Module 7)</p>}
+          {s.financeConnected ? <p className="mt-3 font-display text-2xl">{money(s.outstandingBalance)}</p> : <p className="mt-3 text-small text-muted">Unavailable right now</p>}
         </div>
       </div>
       {(s.address || s.notes) && <p className="mt-4 text-small text-muted">{[s.address, s.notes].filter(Boolean).join(' · ')}</p>}

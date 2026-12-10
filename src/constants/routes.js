@@ -1,8 +1,6 @@
 // Route paths shared by layouts and links. Modules add their own paths here when implemented.
 export const PATHS = Object.freeze({
   HOME: '/',
-  SETUP: '/setup',
-  SIGN_IN_PENDING: '/sign-in',
   // Accounts (Module 1)
   LOGIN: '/login',
   REGISTER: '/register',
@@ -15,7 +13,7 @@ export const PATHS = Object.freeze({
   ACCOUNT_ADDRESSES: '/account/addresses',
   ACCOUNT_PASSWORD: '/account/password',
   ACCOUNT_ORDERS: '/account/orders', // Module 4 (C17)
-  ACCOUNT_REQUESTS: '/account/requests', // integration slot: Module 5 (custom quotations)
+  ACCOUNT_REQUESTS: '/account/requests', // Module 5 (custom quotations)
   // Catalog (Module 2)
   PRODUCTS: '/products',
   SEARCH: '/search',

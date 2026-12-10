@@ -12,13 +12,13 @@ export default function OwnerHeader({ eyebrow, title, intro, actions }) {
   )
 }
 
-/** Summary card. A null value is shown as "Not connected", never as zero. */
+/** Summary card. A null value is shown as "Not available", never as zero. */
 export function StatCard({ label, value, note, unavailable }) {
   return (
     <div className="rounded-card border border-border bg-surface p-4">
       <p className="text-small text-muted">{label}</p>
       {unavailable ? (
-        <p className="mt-3 text-small text-muted">Not connected yet</p>
+        <p className="mt-3 text-small text-muted">Not available</p>
       ) : (
         <p className="mt-3 font-display text-2xl text-ink">{value}</p>
       )}
