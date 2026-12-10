@@ -4,6 +4,7 @@ import { Alert, Button, Card, PasswordField, TextField } from '../../../componen
 import { ROLES } from '../../../constants/roles.js'
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
+import { authLoginArt } from '../../../assets/illustrations/index.js'
 import PageHeader from '../components/PageHeader.jsx'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
 import { safeReturnPath } from '../utils/navigation.js'
@@ -55,15 +56,12 @@ export default function LoginPage() {
         }
       />
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div
-          aria-hidden="true"
-          className="hidden flex-col justify-end rounded-card bg-rose-pale p-8 lg:flex"
-        >
-          <div className="flex min-h-64 items-center justify-center rounded-input bg-gradient-to-br from-rose/80 to-gold/70">
-            <span className="font-display text-5xl text-white">AP Gift</span>
+        <div aria-hidden="true" className="relative hidden min-h-[34rem] overflow-hidden rounded-card bg-rose-pale lg:block">
+          <img src={authLoginArt} alt="" className="absolute inset-0 size-full object-cover object-[50%_80%]" />
+          <div className="relative p-8">
+            <p className="font-display text-3xl text-ink">Little gestures. Lasting memories.</p>
+            <p className="mt-2 text-small text-muted">Thoughtful gifts, made personal in Sri Lanka.</p>
           </div>
-          <p className="mt-6 font-display text-3xl text-ink">Little gestures. Lasting memories.</p>
-          <p className="mt-2 text-small text-muted">Thoughtful gifts, made personal in Sri Lanka.</p>
         </div>
         <Card className="flex flex-col gap-5">
           <h2 className="text-2xl">Log in to AP Gift</h2>

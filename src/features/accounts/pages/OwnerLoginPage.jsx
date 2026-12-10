@@ -4,6 +4,7 @@ import { Alert, Button, Card, PasswordField, TextField } from '../../../componen
 import { ROLES } from '../../../constants/roles.js'
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
+import { authOwnerArt } from '../../../assets/illustrations/index.js'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
 import { safeReturnPath } from '../utils/navigation.js'
 
@@ -42,8 +43,10 @@ export default function OwnerLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-cream px-4 py-10">
-      <Card className="flex w-full max-w-md flex-col gap-5">
+    <main className="relative flex min-h-screen items-center justify-center bg-cream px-4 py-10 lg:justify-end lg:px-16">
+      <img src={authOwnerArt} alt="" aria-hidden="true" className="absolute inset-0 size-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 bg-cream/40 lg:bg-linear-to-l lg:from-cream/80 lg:via-cream/30 lg:to-transparent" />
+      <Card className="relative flex w-full max-w-md flex-col gap-5 shadow-lg">
         <div>
           <p className="text-caption font-semibold uppercase tracking-wide text-gold">Owner dashboard</p>
           <h1 className="mt-2 text-4xl">AP Gift Admin</h1>

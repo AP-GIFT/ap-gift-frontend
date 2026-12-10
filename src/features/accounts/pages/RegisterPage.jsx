@@ -4,6 +4,7 @@ import { Alert, Button, Card, PasswordField, TextField } from '../../../componen
 import { PATHS } from '../../../constants/routes.js'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { isSriLankanPhone, passwordProblem } from '../../../utils/phone.js'
+import { authRegisterArt } from '../../../assets/illustrations/index.js'
 import PageHeader from '../components/PageHeader.jsx'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
 import { safeReturnPath } from '../utils/navigation.js'
@@ -84,12 +85,18 @@ export default function RegisterPage() {
             </div>
           </form>
         </Card>
-        <div className="rounded-card bg-warning-pale/60 p-6">
-          <h2 className="text-2xl">Why we ask for your phone</h2>
-          <p className="mt-3 text-small text-muted">
-            Order tracking needs your order reference and your verified registered phone number, so only you can see
-            your order details.
-          </p>
+        <div className="flex flex-col gap-6">
+          <div aria-hidden="true" className="relative hidden aspect-[4/5] overflow-hidden rounded-card bg-rose-pale lg:block">
+            <img src={authRegisterArt} alt="" className="absolute inset-0 size-full object-cover object-bottom" />
+            <p className="relative p-6 font-display text-3xl text-ink">Join us for little joys, made personal.</p>
+          </div>
+          <div className="rounded-card bg-warning-pale/60 p-6">
+            <h2 className="text-2xl">Why we ask for your phone</h2>
+            <p className="mt-3 text-small text-muted">
+              Order tracking needs your order reference and your verified registered phone number, so only you can see
+              your order details.
+            </p>
+          </div>
         </div>
       </div>
     </>
