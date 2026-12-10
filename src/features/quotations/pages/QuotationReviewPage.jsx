@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { Alert, Button, Card, Dialog, Spinner, TextArea } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatDate, formatMoney } from '../../../utils/format.js'
-import { fetchMyOrder, OrderItemsList, OrderStatusBadge } from '../../orders'
+import { fetchMyOrder, OrderItemsList, OrderStatusBadge, PAYMENT_METHOD_LABEL } from '../../orders'
 import { decideQuotation, fetchMyQuotations } from '../api/quotationApi.js'
 import QuotationBreakdown from '../components/QuotationBreakdown.jsx'
 import QuotationHistory from '../components/QuotationHistory.jsx'
@@ -47,6 +47,8 @@ export default function QuotationReviewPage() {
   const current = data.current
   const latest = data.versions[0]
   const shown = data.versions.find((v) => v.id === selectedId) ?? current ?? latest
+  const confirmedCardOrder = data.paymentMethod === 'STRIPE' && (done === 'ACCEPTED' ||
+    Boolean(order.data?.confirmedAt) && data.orderStatus !== 'CANCELLED')
 
   const submit = async () => {
     setBusy(true)
@@ -127,12 +129,15 @@ export default function QuotationReviewPage() {
           <h3 className="text-xl">Summary</h3>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-small">
             <dt className="text-muted">Total</dt><dd className="text-right font-semibold">{shown ? formatMoney(shown.total) : 'Quote pending'}</dd>
-            <dt className="text-muted">Payment</dt><dd className="text-right">{data.paymentMethod === 'BANK_TRANSFER' ? 'Bank transfer' : 'Cash on delivery'}</dd>
+            <dt className="text-muted">Payment</dt><dd className="text-right">{PAYMENT_METHOD_LABEL[data.paymentMethod]}</dd>
           </dl>
           <p className="mt-3 text-caption text-muted">Sending a quotation does not confirm your order. Nothing is charged until you accept.</p>
           {order.data?.designs?.length > 0 && <Link to="/account/designs" className="mt-3 inline-block text-small text-rose">Review mug designs</Link>}
           <div className="mt-4 flex flex-col gap-2 text-small">
-            <Link to={`/account/orders/${encodeURIComponent(data.orderReference)}`} className="text-rose">Order details</Link>
+            <Link to={`/account/orders/${encodeURIComponent(data.orderReference)}`}
+              className={confirmedCardOrder ? 'inline-flex min-h-11 items-center justify-center rounded-input bg-rose px-4 text-button text-white' : 'text-rose'}>
+              {confirmedCardOrder && order.data?.payment?.status !== 'PAID' ? 'Continue to payment' : 'Order details'}
+            </Link>
             <Link to="/contact" className="text-rose">Contact AP Gift</Link>
           </div>
         </Card>

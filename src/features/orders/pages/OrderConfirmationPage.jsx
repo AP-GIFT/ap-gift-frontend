@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import { Alert, Card } from '../../../components/ui'
 import { formatMoney } from '../../../utils/format.js'
-import { PaymentStatusBadge } from '../../finance'
+import { PaymentStatusBadge, StripePaymentCard } from '../../finance'
 import { addressText, deliveryDateText, PAYMENT_METHOD_LABEL } from '../utils/orderFormat.js'
 
 function itemLine(order) {
@@ -61,10 +61,13 @@ export default function OrderConfirmationPage() {
     )
   }
   const { standardOrder: std, customRequest: custom } = result
-  const title = std && custom ? 'Two references, one checkout.' : std ? 'Thank you, your order is confirmed.' : 'We received your request.'
+  const stripeOrder = std?.paymentMethod === 'STRIPE'
+  const title = std && custom ? 'Two references, one checkout.' : stripeOrder ? 'Your order is ready for payment.'
+    : std ? 'Thank you, your order is confirmed.' : 'We received your request.'
   const intro = std && custom
     ? 'Your standard order is confirmed. Your personalized request is awaiting owner review.'
-    : std ? 'Confirmation does not mean payment has been received.' : 'AP Gift will review it and send you a quotation to accept.'
+    : stripeOrder ? 'Your order is saved. Continue to Stripe to complete your test payment.'
+      : std ? 'Confirmation does not mean payment has been received.' : 'AP Gift will review it and send you a quotation to accept.'
   return (
     <div>
       <p className="text-caption font-semibold uppercase tracking-wide text-rose">Checkout / Confirmation</p>
@@ -76,10 +79,12 @@ export default function OrderConfirmationPage() {
           {custom && <CustomCard order={custom} />}
         </div>
         <aside className="flex flex-col gap-4">
+          {stripeOrder && <StripePaymentCard reference={std.reference} payment={std.payment} />}
           <div className="rounded-card bg-cream p-5">
             <h2 className="text-2xl">What happens next?</h2>
             <p className="mt-2 text-small text-muted">
-              {std ? 'We’ll prepare the ready-to-order gifts. ' : ''}
+              {stripeOrder ? 'You can return to this order from My Orders if you need to finish paying later. '
+                : std ? 'We’ll prepare the ready-to-order gifts. ' : ''}
               {custom ? 'Your custom request moves forward only after you accept the final quotation.' : ''}
               {std?.paymentMethod === 'BANK_TRANSFER' ? ' Transfer the amount and upload your receipt from the order page.' : ''}
             </p>

@@ -13,6 +13,7 @@ export const payoutLabel = (v) => PAYOUT_METHODS.find((m) => m.value === v)?.lab
 export const CUSTOMER_METHODS = [
   { value: 'COD', label: 'Cash on Delivery' },
   { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
+  { value: 'STRIPE', label: 'Card payment (test)' },
 ]
 export const customerMethodLabel = (v) => CUSTOMER_METHODS.find((m) => m.value === v)?.label ?? v
 

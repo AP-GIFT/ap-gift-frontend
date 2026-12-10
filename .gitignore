@@ -167,3 +167,6 @@ vite.config.ts.timestamp-*
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local implementation plans
+*[Pp][Ll][Aa][Nn]*.md

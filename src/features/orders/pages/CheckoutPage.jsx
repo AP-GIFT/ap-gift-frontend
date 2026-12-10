@@ -164,6 +164,8 @@ export default function CheckoutPage() {
     window.scrollTo?.({ top: 0 })
   }
 
+  const needsCardPayment = standard.length > 0 && form.paymentMethod === 'STRIPE'
+
   async function submit() {
     if (!form.acceptPolicies) {
       setErrors({ acceptPolicies: 'Please accept the delivery, payment and order policies.' })
@@ -388,8 +390,9 @@ export default function CheckoutPage() {
               </label>
               {errors.acceptPolicies && <p className="mt-1 text-small text-danger">{errors.acceptPolicies}</p>}
               <Button className="mt-4 w-full" loading={submitting} onClick={submit}>
-                {mixed ? 'Place Order & Submit Request' : standard.length > 0 ? 'Place Order' : 'Submit Request'}
+                {mixed ? 'Place Order & Submit Request' : needsCardPayment ? 'Place Order & Continue' : standard.length > 0 ? 'Place Order' : 'Submit Request'}
               </Button>
+              {needsCardPayment && <p className="mt-2 text-center text-small text-muted">Pay with a test card after you review your order reference.</p>}
             </Card>
           )}
           <div className="flex flex-wrap gap-3">

@@ -93,7 +93,7 @@ function PaymentSettingsForm({ settings, onSaved, onEdit }) {
       <Card>
         <p className="text-caption font-semibold uppercase tracking-wide text-rose">Checkout payment options</p>
         <h2 className="mt-1 text-2xl">Payment Settings</h2>
-        <p className="mt-1 text-small text-muted">Only Cash on Delivery and Bank Transfer are supported.</p>
+        <p className="mt-1 text-small text-muted">Manage the offline methods customers see at checkout.</p>
         <div className="mt-4 flex flex-col divide-y divide-border rounded-input border border-border">
           {settings.methods.map((m) => (
             <div key={m.code} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -101,7 +101,7 @@ function PaymentSettingsForm({ settings, onSaved, onEdit }) {
                 <p className="text-ink">{m.name}</p>
                 <p className="text-small text-muted">{m.description}</p>
               </div>
-              <label className="flex items-center gap-2 text-small">
+              {m.code === 'STRIPE' ? <StatusBadge tone="info">Sandbox enabled</StatusBadge> : <label className="flex items-center gap-2 text-small">
                 <input
                   type="checkbox"
                   role="switch"
@@ -113,7 +113,7 @@ function PaymentSettingsForm({ settings, onSaved, onEdit }) {
                   }}
                 />
                 <StatusBadge tone={enabled[m.code] ? 'success' : 'neutral'}>{enabled[m.code] ? 'Enabled' : 'Disabled'}</StatusBadge>
-              </label>
+              </label>}
             </div>
           ))}
         </div>
