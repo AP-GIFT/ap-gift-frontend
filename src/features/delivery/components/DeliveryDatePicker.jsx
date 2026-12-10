@@ -15,6 +15,9 @@ import DeliveryCalendar from './DeliveryCalendar.jsx'
  *  - value: { areaId, date }   onChange(next): next = { areaId, date, deliveryCharge, currency, earliestDate,
  *    requiredWorkingDays, eligible }
  *  - showArea (default true): hide when the caller picks the destination itself
+ *  - district / town: pass both (even as '') to resolve the area from the delivery address instead of a manual
+ *    area choice; the area id, charge and lead time then follow the address. A town-specific area wins over a
+ *    district-wide one. The parent also receives destinationKey (district|town) to know which address was checked.
  *  - dateNote: text under the calendar (default explains requested vs confirmed dates)
  * The backend validates again when the order or quotation is saved; this component only guides the customer.
  */
@@ -25,11 +28,17 @@ export default function DeliveryDatePicker({
   value = {},
   onChange,
   showArea = true,
+  district,
+  town,
   dateNote = 'This is your requested delivery date. The shop confirms the final delivery date.',
 }) {
   const [month, setMonth] = useState(null)
+  const byAddress = district !== undefined
+  const destinationKey = byAddress ? `${(district ?? '').trim()}|${(town ?? '').trim()}` : null
   const { data, error, loading } = useDeliveryAvailability(month, {
-    areaId: value.areaId ?? undefined,
+    ...(byAddress
+      ? { district: district?.trim() || undefined, town: town?.trim() || undefined }
+      : { areaId: value.areaId ?? undefined }),
     variantIds,
     productIds,
     extraPreparationDays: extraPreparationDays || undefined,
@@ -38,32 +47,40 @@ export default function DeliveryDatePicker({
   const destination = data?.destination
   const eligible = destination?.eligible ?? null
   const selectedDay = data?.days.find((d) => d.date === value.date)
+  const resolvedAreaId = byAddress ? (eligible ? destination.area?.id ?? null : null) : value.areaId ?? null
 
   // Tell the parent about the charge and eligibility; clear a date that is no longer available.
   useEffect(() => {
     if (!data || !onChange) return
-    const dateStillValid = !value.date || !selectedDay || selectedDay.available
+    // An address the shop does not deliver to, or a day that is no longer available, clears the chosen date.
+    const dateStillValid = !value.date || ((!selectedDay || selectedDay.available) && !(byAddress && eligible === false))
     const next = {
-      areaId: value.areaId ?? null,
+      areaId: resolvedAreaId,
       date: dateStillValid ? value.date ?? null : null,
       deliveryCharge: eligible ? destination.deliveryCharge : null,
       currency: destination?.currency ?? 'LKR',
       earliestDate: data.earliestDate,
       requiredWorkingDays: data.requiredWorkingDays,
       eligible,
+      areaName: eligible ? destination.area?.name ?? null : null,
+      message: eligible === false ? destination.message : null,
+      destinationKey: loading ? null : destinationKey,
     }
     onChange(next)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- report only when backend data changes
   }, [data])
 
   const update = (patch) => onChange?.({
-    areaId: value.areaId ?? null,
+    areaId: resolvedAreaId,
     date: value.date ?? null,
     deliveryCharge: eligible ? destination?.deliveryCharge ?? null : null,
     currency: 'LKR',
     earliestDate: data?.earliestDate ?? null,
     requiredWorkingDays: data?.requiredWorkingDays ?? null,
     eligible,
+    areaName: eligible ? destination?.area?.name ?? null : null,
+    message: eligible === false ? destination?.message ?? null : null,
+    destinationKey: loading ? null : destinationKey,
     ...patch,
   })
 
@@ -81,12 +98,18 @@ export default function DeliveryDatePicker({
           error={eligible === false ? destination.message : undefined}
         />
       )}
+      {byAddress && !district && (
+        <p className="text-small text-muted">Choose your delivery district and town to see the delivery charge and available dates.</p>
+      )}
+      {byAddress && eligible === false && (
+        <Alert tone="error">{destination.message ?? 'Delivery is not available to this address.'}</Alert>
+      )}
       {error && <Alert tone="error">{error.message}</Alert>}
       {data && (
         <div className="flex flex-col gap-2 text-small">
           {eligible && (
             <p className="flex justify-between rounded-input bg-cream px-4 py-3">
-              <span className="text-muted">Delivery charge</span>
+              <span className="text-muted">Delivery charge{byAddress && destination.area?.name ? ` · ${destination.area.name}` : ''}</span>
               <span className="font-semibold text-ink">{formatMoney(destination.deliveryCharge)}</span>
             </p>
           )}
