@@ -9,3 +9,13 @@ export { default as PaymentSettingsPanel } from './owner/PaymentSettingsPanel.js
 export { default as usePaymentMethods } from './hooks/usePaymentMethods.js'
 export * from './api/paymentApi.js'
 export { PAYMENT_STATUS, paymentStatusOf } from './utils/paymentFormat.js'
+
+// Part B: owner payments, expenses, costing and summaries; customer receipt history
+export { default as ReceiptHistory } from './components/ReceiptHistory.jsx'
+export { default as PrivateFileButton } from './components/PrivateFileButton.jsx'
+export { default as OrderPaymentPanel } from './owner/OrderPaymentPanel.jsx'
+export { default as OrderCostingPanel } from './owner/OrderCostingPanel.jsx'
+export { default as FinancialSummaryPanel } from './owner/FinancialSummaryPanel.jsx'
+export { default as OwnerPaymentsPage } from './owner/OwnerPaymentsPage.jsx'
+export { default as OwnerOrderPaymentPage } from './owner/OwnerOrderPaymentPage.jsx'
+export { default as OwnerExpensesPage } from './owner/OwnerExpensesPage.jsx'
