@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useLayoutEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Alert, Button, Spinner, StatusBadge } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth.js'
 import ProductImage from '../../catalog/components/ProductImage.jsx'
@@ -103,6 +103,7 @@ function CustomRequestCard({ request, busy, onEdit, onRemove }) {
 
 /** C06 Shopping Cart: standard and custom groups, known totals and quotation-required charges. */
 export default function CartPage() {
+  const location = useLocation()
   const { cart, error, notices, dismissNotices, updateItem, removeItem, disabled, refresh } = useCart()
   const { status } = useAuth()
   const navigate = useNavigate()
@@ -110,6 +111,10 @@ export default function CartPage() {
   const [failure, setFailure] = useState(null)
   const [message, setMessage] = useState(null)
   const [editing, setEditing] = useState(null)
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.key])
 
   if (disabled) return <Alert tone="info">The owner account has no shopping cart. Sign in as a customer to shop.</Alert>
   if (!cart && error) return <Alert tone="error" action={<Button size="sm" variant="secondary" onClick={refresh}>Try again</Button>}>{error.message}</Alert>
