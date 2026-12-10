@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Alert, Button, Dialog, Spinner, StatusBadge, TextArea, TextField } from '../../../components/ui'
 import { fieldErrorMap } from '../../accounts/utils/errors.js'
 import { createCategory, deleteCategoryImage, fetchAdminCategories, updateCategory, uploadCategoryImage } from '../api/catalogApi.js'
+import { categoryIllustration } from '../../../assets/illustrations/index.js'
 import ProductImage from '../components/ProductImage.jsx'
 import { useRemote } from '../hooks/useRemote.js'
 import OwnerHeader from './OwnerHeader.jsx'
@@ -57,7 +58,7 @@ export default function OwnerCategoriesPage() {
             <tbody className="divide-y divide-border">
               {data.map((c) => (
                 <tr key={c.id}>
-                  <td className="px-4 py-3"><ProductImage image={c.imageUrl ? { url: c.imageUrl } : null} alt={c.name} className="size-10 rounded-md" /></td>
+                  <td className="px-4 py-3"><ProductImage image={c.imageUrl ? { url: c.imageUrl } : null} alt={c.name} fallbackSrc={categoryIllustration(c.slug)} className="size-10 rounded-md" /></td>
                   <td className="px-4 py-3"><span className="font-medium">{c.name}</span><span className="block text-caption text-muted">{c.description}</span></td>
                   <td className="px-4 py-3">{c.displayOrder}</td>
                   <td className="px-4 py-3">{c.activeProductCount} of {c.productCount}</td>

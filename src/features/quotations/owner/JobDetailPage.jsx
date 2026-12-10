@@ -126,7 +126,7 @@ export default function JobDetailPage() {
           </dl>
           {job.actualCost == null && job.status !== 'CANCELLED' ? (
             <form className="mt-4 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); run({ actualCost: moneyInput(cost) }) }}>
-              <TextField label="Actual cost (LKR)" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} hint="Can be recorded once. Used by Payments and Costing (Module 7)." />
+              <TextField label="Actual cost (LKR)" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} hint="Can be recorded once. Used by Payments and order costing." />
               <Button type="submit" size="sm" disabled={busy || !cost.trim()}>Record Actual Cost</Button>
             </form>
           ) : data.actualCostRecordedAt && <p className="mt-2 text-caption text-muted">Recorded {formatDate(data.actualCostRecordedAt)}. Ask the developer team to correct a wrong cost.</p>}

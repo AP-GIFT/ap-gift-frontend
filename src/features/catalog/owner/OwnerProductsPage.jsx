@@ -11,7 +11,7 @@ function stockText(row) {
   if (row.pricingMode === 'QUOTATION_REQUIRED' && row.fulfilmentType === 'MADE_TO_ORDER') return 'Request only'
   if (row.fulfilmentType === 'MADE_TO_ORDER') return 'Made to order'
   if (row.stock.quantity !== null && row.stock.quantity !== undefined) return String(row.stock.quantity)
-  if (row.stock.status === 'UNKNOWN') return 'Not connected'
+  if (row.stock.status === 'UNKNOWN') return 'Unavailable'
   return AVAILABILITY[row.stock.status]?.label ?? '-'
 }
 
@@ -73,7 +73,7 @@ export default function OwnerProductsPage() {
         <StatCard label="Total Products" value={s?.totalProducts ?? '…'} note="Active and inactive records" />
         <StatCard label="Active Products" value={s?.activeProducts ?? '…'} note="Visible on the website" />
         <StatCard label="Out-of-stock Products" value={s?.outOfStockProducts} note="Tracked products only"
-          unavailable={s && !s.stockDataAvailable ? 'Arrives with inventory (Module 6)' : null} />
+          unavailable={s && !s.stockDataAvailable ? 'Stock figures are unavailable right now' : null} />
         <StatCard label="Customizable Products" value={s ? `${s.personalisableProducts} · ${s.quotationRequiredProducts}` : '…'} note="Personalisable · quote-required" />
       </div>
 

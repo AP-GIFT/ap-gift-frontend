@@ -14,6 +14,7 @@ import ReferenceImageUpload from '../components/ReferenceImageUpload.jsx'
 import StateNotice from '../components/StateNotice.jsx'
 import { useCart } from '../context/cartContext.js'
 import { money } from '../utils/cartFormat.js'
+import { categoryIllustration } from '../../../assets/illustrations/index.js'
 
 const STEP_OF = { choose: 1, personalize: 2, review: 3 }
 const BOX_ICONS = ['▢', '🎀', '◈', '?']
@@ -24,8 +25,13 @@ function Header({ crumb, title, text }) {
       <nav aria-label="Breadcrumb" className="text-caption text-muted">
         <Link to="/" className="hover:text-rose">Home</Link> / <Link to="/gift-box" className="hover:text-rose">Build a Gift Box</Link>{crumb && ` / ${crumb}`}
       </nav>
-      <h1 className="mt-6 text-4xl md:text-5xl">{title}</h1>
-      <p className="mt-3 text-body text-muted">{text}</p>
+      <div className="mt-6 flex items-center justify-between gap-6">
+        <div>
+          <h1 className="text-4xl md:text-5xl">{title}</h1>
+          <p className="mt-3 text-body text-muted">{text}</p>
+        </div>
+        <img src={categoryIllustration('gift-boxes')} alt="" className="hidden w-44 shrink-0 rounded-card md:block" />
+      </div>
     </>
   )
 }

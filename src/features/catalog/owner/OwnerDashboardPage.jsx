@@ -35,7 +35,7 @@ const why = (section) => (ok(section) ? null : section?.status === 'ERROR' ? 'Co
 function Unavailable({ section }) {
   return (
     <div className="rounded-input border border-dashed border-border bg-cream p-6 text-center text-small text-muted">
-      {section?.message ?? 'Not connected yet.'}
+      {section?.message ?? 'Not available right now.'}
     </div>
   )
 }

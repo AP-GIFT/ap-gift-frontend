@@ -49,7 +49,7 @@ export default function OwnerPurchasesPage() {
         <StatCard label="Purchase Value" value={s ? money(s.purchaseValue) : '…'} note="Excludes cancelled purchases" />
         <StatCard label="Pending Stock Receipts" value={s?.pendingReceipts ?? '…'} note="Pending or partially received" />
         <StatCard label="Outstanding Supplier Payments" value={s ? money(s.outstandingSupplierPayments) : '…'} note="Separate from receiving"
-          unavailable={s && !s.financeConnected ? 'Arrives with payments (Module 7)' : null} />
+          unavailable={s && !s.financeConnected ? 'Payment figures are unavailable right now' : null} />
       </div>
 
       <form

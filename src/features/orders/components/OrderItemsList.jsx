@@ -1,4 +1,5 @@
 import { formatMoney } from '../../../utils/format.js'
+import ProductImage from '../../catalog/components/ProductImage.jsx'
 import { ITEM_TYPE_LABEL } from '../utils/orderFormat.js'
 
 function priceText(amount) {
@@ -11,9 +12,7 @@ export default function OrderItemsList({ items = [] }) {
     <ul className="flex flex-col divide-y divide-border">
       {items.map((item) => (
         <li key={item.itemReference} className="flex gap-3 py-3">
-          {item.imageUrl
-            ? <img src={item.imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-input object-cover" />
-            : <div className="h-14 w-14 shrink-0 rounded-input bg-cream" aria-hidden="true" />}
+          <ProductImage image={item.imageUrl ? { url: item.imageUrl } : null} alt="" className="h-14 w-14 shrink-0 rounded-input" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap justify-between gap-2">
               <p className="font-semibold text-ink">{item.title}</p>

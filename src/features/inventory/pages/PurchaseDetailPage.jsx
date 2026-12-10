@@ -62,7 +62,7 @@ export default function PurchaseDetailPage() {
         <div className="rounded-card border border-border bg-surface p-4">
           <p className="text-small text-muted">Supplier payment</p>
           <p className="mt-3 text-small">{paymentLabel(p.payment)}</p>
-          <p className="mt-1 text-caption text-muted">{p.financeConnected ? 'Recorded in Payments (Module 7)' : 'Payments are recorded by Module 7 once released'}</p>
+          <p className="mt-1 text-caption text-muted">{p.financeConnected ? 'Recorded in Payments' : 'Payment figures are unavailable right now'}</p>
         </div>
       </div>
       {p.receivingStatus === 'CANCELLED' && <Alert tone="warning" className="mt-4">Cancelled on {formatDate(p.cancelledAt)}{p.cancelReason ? `: ${p.cancelReason}` : ''}</Alert>}

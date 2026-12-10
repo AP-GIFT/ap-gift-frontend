@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { PATHS } from '../constants/routes.js'
+import { logoMark } from '../assets/illustrations/index.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { cn } from '../utils/cn.js'
 
@@ -77,8 +78,13 @@ export default function OwnerLayout() {
     <div className="flex min-h-dvh bg-cream">
       <aside className="hidden w-72 shrink-0 flex-col border-r border-border bg-surface lg:flex">
         <div className="border-b border-border px-6 py-6">
-          <p className="font-display text-3xl text-rose">AP Gift</p>
-          <p className="mt-1 text-caption font-semibold tracking-wide text-ink">OWNER WORKSPACE</p>
+          <div className="flex items-center gap-3">
+            <img src={logoMark} alt="" className="size-11 shrink-0" />
+            <div>
+              <p className="font-display text-3xl text-rose">AP Gift</p>
+              <p className="mt-1 text-caption font-semibold tracking-wide text-ink">OWNER WORKSPACE</p>
+            </div>
+          </div>
         </div>
         <nav aria-label="Owner" className="flex-1 overflow-y-auto px-3 py-6">
           <NavItems />
