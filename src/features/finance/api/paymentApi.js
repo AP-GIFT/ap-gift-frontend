@@ -14,6 +14,8 @@ export const updatePaymentSettings = (body) => api.patch('/admin/settings/paymen
 // Order-linked endpoints. Module 4 (orders) exposes these routes on top of the Module 7 backend services; until
 // it exists they return 404. Contract: project-docs/INTEGRATION_CONTRACTS.md (M7 section).
 const orderPath = (orderReference) => `/orders/${encodeURIComponent(orderReference)}`
+export const requestStripeCheckout = (orderReference, start = true) =>
+  api.post(`${orderPath(orderReference)}/stripe-checkout`, null, { params: { start } }).then(data)
 export const fetchOrderPayment = (orderReference) => api.get(`${orderPath(orderReference)}/payment`).then(data)
 export const fetchBankTransferInstructions = (orderReference) =>
   api.get(`${orderPath(orderReference)}/payment/bank-transfer`).then(data)

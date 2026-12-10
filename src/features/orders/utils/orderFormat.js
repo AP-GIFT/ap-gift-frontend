@@ -24,7 +24,7 @@ export const ITEM_TYPE_LABEL = {
   SPECIAL_REQUEST: 'Special request',
 }
 
-export const PAYMENT_METHOD_LABEL = { COD: 'Cash on Delivery', BANK_TRANSFER: 'Bank Transfer' }
+export const PAYMENT_METHOD_LABEL = { COD: 'Cash on Delivery', BANK_TRANSFER: 'Bank Transfer', STRIPE: 'Card payment (test)' }
 
 export const DESIGN_STATUS_LABEL = {
   AWAITING_DESIGN: 'Design in progress',

@@ -88,8 +88,11 @@ function ActionDialog({ action, detail, onClose, onDone }) {
           {type === 'reject' && <Alert tone="info">The customer sees this reason. No payment is recorded.</Alert>}
           {type === 'remittance' && <Alert tone="info">Enter the full amount the customer paid the courier. A fee the courier kept is recorded as the order’s courier cost, not as a customer payment.</Alert>}
           {type === 'refund' && <Alert tone="info">Record a refund only after the money has been given back. It reduces the amount paid and is kept in the audit log.</Alert>}
-          {(type === 'payment' || type === 'refund') && (
-            <SelectField label={type === 'refund' ? 'Refunded by' : 'Received by'} value={form.method} onChange={(e) => set({ method: e.target.value })} options={CUSTOMER_METHODS} />
+          {type === 'refund' && detail.summary.paymentMethod === 'STRIPE' && (
+            <Alert tone="info">Issue the refund in the Stripe sandbox first. Then enter its refund ID here.</Alert>
+          )}
+          {(type === 'payment' || type === 'refund' && detail.summary.paymentMethod !== 'STRIPE') && (
+            <SelectField label={type === 'refund' ? 'Refunded by' : 'Received by'} value={form.method} onChange={(e) => set({ method: e.target.value })} options={CUSTOMER_METHODS.filter((m) => m.value !== 'STRIPE')} />
           )}
           {type !== 'reject' && (
             <TextField label={type === 'remittance' ? 'Amount collected from customer (LKR)' : 'Amount (LKR)'} inputMode="decimal" required value={form.amount} onChange={(e) => set({ amount: e.target.value })} />
@@ -104,7 +107,9 @@ function ActionDialog({ action, detail, onClose, onDone }) {
             <TextField label={type === 'refund' ? 'Refund date' : 'Date received'} type="date" max={todayInColombo()} required value={form.date} onChange={(e) => set({ date: e.target.value })} />
           )}
           {['payment', 'remittance', 'refund'].includes(type) && (
-            <TextField label="Reference (optional)" maxLength={100} value={form.reference} onChange={(e) => set({ reference: e.target.value })} />
+            <TextField label={type === 'refund' && form.method === 'STRIPE' ? 'Stripe refund ID' : 'Reference (optional)'}
+              required={type === 'refund' && form.method === 'STRIPE'} maxLength={100} value={form.reference}
+              onChange={(e) => set({ reference: e.target.value })} />
           )}
           {(type === 'refund' || type === 'reject') && (
             <TextArea label="Reason" required rows={2} maxLength={300} value={form.reason} onChange={(e) => set({ reason: e.target.value })} />

@@ -1,5 +1,6 @@
 // Module 7 public frontend API (Payments). Other modules import only from this file.
 export { default as PaymentMethodSelector } from './components/PaymentMethodSelector.jsx'
+export { default as StripePaymentCard } from './components/StripePaymentCard.jsx'
 export { default as BankTransferInstructions } from './components/BankTransferInstructions.jsx'
 export { default as ReceiptUploadForm } from './components/ReceiptUploadForm.jsx'
 export { default as ProofReceivedNotice } from './components/ProofReceivedNotice.jsx'

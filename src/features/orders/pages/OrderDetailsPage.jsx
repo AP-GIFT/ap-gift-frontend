@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Alert, Button, Card, Spinner } from '../../../components/ui'
 import { PATHS } from '../../../constants/routes.js'
 import { useRemote } from '../../../hooks/useRemote.js'
@@ -12,6 +12,7 @@ import {
   ProofReceivedNotice,
   ReceiptHistory,
   ReceiptUploadForm,
+  StripePaymentCard,
   submitPaymentProof,
 } from '../../finance'
 import { fetchMyOrder } from '../api/orderApi.js'
@@ -61,10 +62,11 @@ function BankTransferSection({ order, onChanged }) {
 /** C17 Customer Order Details (standard orders and custom requests). */
 export default function OrderDetailsPage({ standalone = false }) {
   const { reference } = useParams()
+  const [search] = useSearchParams()
   const ordersPath = standalone ? PATHS.MY_ORDERS : PATHS.ACCOUNT_ORDERS
   const { data: order, error, loading, reload } = useRemote(() => fetchMyOrder(reference), reference, { pollInterval: 20000 })
   if (error) return <Alert tone="error">{error.status === 404 ? 'We could not find this order in your account.' : error.message}</Alert>
-  if (!order || loading && !order) return <Spinner label="Loading order" />
+  if (!order || loading && order.reference !== reference) return <Spinner label="Loading order" />
   const confirmed = order.confirmedAt != null && !['CANCELLED', 'DECLINED'].includes(order.status)
   return (
     <div className="flex flex-col gap-6">
@@ -119,6 +121,8 @@ export default function OrderDetailsPage({ standalone = false }) {
             <p className="text-small text-muted">Payment method: {PAYMENT_METHOD_LABEL[order.paymentMethod]}{order.orderType === 'CUSTOM' && !order.confirmedAt ? ' (preference)' : ''}</p>
           </Card>
           {confirmed && order.paymentMethod === 'BANK_TRANSFER' && <BankTransferSection order={order} onChanged={reload} />}
+          {confirmed && order.paymentMethod === 'STRIPE' && <StripePaymentCard key={order.reference}
+            reference={order.reference} payment={order.payment} returnState={search.get('payment')} onChanged={reload} />}
           <Card>
             <h3 className="text-2xl">Delivery information</h3>
             <dl className="mt-2 grid grid-cols-2 gap-2 text-small">

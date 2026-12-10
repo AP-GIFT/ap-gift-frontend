@@ -4,7 +4,7 @@ import { cn } from '../../../utils/cn.js'
 import { formatMoney } from '../../../utils/format.js'
 
 /**
- * C08 Payment Method Selection: Cash on Delivery and Bank Transfer cards (radio group).
+ * C08 Payment Method Selection (radio group).
  *
  * Props
  * - methods: list from GET /payment-methods ([{ code, name, description, note }]); only enabled methods arrive
@@ -29,7 +29,7 @@ export default function PaymentMethodSelector({ methods, loading = false, loadEr
       <p className="mt-1 text-small text-muted">
         {customOrder
           ? 'No payment is due until you accept the owner’s final quotation.'
-          : `Choose one of the ${methods?.length === 1 ? 'available payment methods' : 'two available payment methods'}.`}
+          : 'Choose a payment method for this order.'}
       </p>
       <div className="mt-4 flex flex-col gap-4">
         {(methods ?? []).map((m) => {
@@ -55,7 +55,7 @@ export default function PaymentMethodSelector({ methods, loading = false, loadEr
                 <span className="text-xl text-ink">{m.name}</span>
               </span>
               <span className="pl-7 text-small text-muted">{m.description}</span>
-              {m.code === 'COD' && (
+              {(m.code === 'COD' || m.code === 'STRIPE') && (
                 <span className="flex justify-between gap-3 pl-7 text-small">
                   <span className="text-muted">{customOrder ? 'Amount' : 'Amount payable'}</span>
                   <span className="font-semibold text-ink">
