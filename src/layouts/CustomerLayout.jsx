@@ -219,7 +219,9 @@ export default function CustomerLayout() {
         <div className="bg-rose py-2 text-center text-caption text-white">
           Thoughtful gifting • Minimum 3 working days
         </div>
-        <header className="border-b border-border bg-surface">
+        {/* The announcement bar scrolls away. From tablet width up the header stays at the top while
+            the page scrolls; on phones it is too tall (about 240px) to pin, so it scrolls normally. */}
+        <header className="border-b border-border bg-surface md:sticky md:top-0 md:z-20">
           <div className="mx-auto flex min-h-20 w-full max-w-desktop flex-wrap items-center justify-between gap-4 px-4 py-3 md:px-8">
             <Logo />
             <HeaderSearch />
