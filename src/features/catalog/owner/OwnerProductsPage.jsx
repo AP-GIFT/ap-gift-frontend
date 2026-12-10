@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Alert, Button, StatusBadge } from '../../../components/ui'
+import { Alert, Button, Dialog, StatusBadge } from '../../../components/ui'
 import { changeProductStatus, fetchAdminCategories, fetchAdminProducts, fetchCatalogSummary } from '../api/catalogApi.js'
 import ProductImage from '../components/ProductImage.jsx'
 import { useRemote } from '../hooks/useRemote.js'
@@ -25,6 +25,7 @@ export default function OwnerProductsPage() {
   const page = Number(searchParams.get('page') ?? 0) || 0
   const [search, setSearch] = useState(q)
   const [action, setAction] = useState({ busyId: null, error: null })
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const summary = useRemote(fetchCatalogSummary, 'summary')
   const categories = useRemote(fetchAdminCategories, 'admin-categories')
@@ -44,6 +45,20 @@ export default function OwnerProductsPage() {
     setAction({ busyId: row.id, error: null })
     try {
       await changeProductStatus(row.id, row.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE')
+      setAction({ busyId: null, error: null })
+      products.reload()
+      summary.reload()
+    } catch (error) {
+      setAction({ busyId: null, error })
+    }
+  }
+
+  async function archiveProduct() {
+    if (!deleteTarget) return
+    setAction({ busyId: deleteTarget.id, error: null })
+    try {
+      await changeProductStatus(deleteTarget.id, 'ARCHIVED')
+      setDeleteTarget(null)
       setAction({ busyId: null, error: null })
       products.reload()
       summary.reload()
@@ -116,7 +131,7 @@ export default function OwnerProductsPage() {
         </label>
       </form>
 
-      {action.error && <Alert tone="error" className="mt-4" title="Status not changed">{action.error.message}</Alert>}
+      {action.error && <Alert tone="error" className="mt-4" title="Product action not completed">{action.error.message}</Alert>}
       {products.error && <Alert tone="error" className="mt-4" action={<Button size="sm" variant="secondary" onClick={products.reload}>Try again</Button>}>{products.error.message}</Alert>}
 
       <div className="mt-6 overflow-x-auto rounded-card border border-border bg-surface">
@@ -153,6 +168,20 @@ export default function OwnerProductsPage() {
                         {row.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
                       </button>
                     )}
+                    {row.status !== 'ARCHIVED' && (
+                      <button
+                        type="button"
+                        disabled={action.busyId === row.id}
+                        onClick={() => setDeleteTarget(row)}
+                        className="inline-flex size-5 items-center justify-center text-muted hover:text-danger disabled:opacity-50"
+                        aria-label={`Delete ${row.name}`}
+                        title="Delete product"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4">
+                          <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6" />
+                        </svg>
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -176,6 +205,19 @@ export default function OwnerProductsPage() {
           </div>
         </div>
       )}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => !action.busyId && setDeleteTarget(null)}
+        title="Delete product?"
+      >
+        <p className="text-small text-muted">
+          Delete “{deleteTarget?.name}” from the storefront? It will be archived to preserve order and stock history.
+        </p>
+        <div className="mt-6 flex justify-end gap-3">
+          <Button variant="secondary" onClick={() => setDeleteTarget(null)} disabled={Boolean(action.busyId)}>Cancel</Button>
+          <Button variant="danger" loading={Boolean(action.busyId)} onClick={archiveProduct}>Delete product</Button>
+        </div>
+      </Dialog>
     </div>
   )
 }
