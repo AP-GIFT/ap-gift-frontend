@@ -27,4 +27,17 @@ import { DeliveryDatePicker } from '../../delivery'
 The picker only guides the customer. The backend (`DeliveryValidationService`) validates the area and date again
 when the order or quotation is saved.
 
-Part B (not implemented): delivery records, courier details, delivery status, tracking, reports and CSV exports.
+Part B (implemented):
+
+```text
+  api/deliveryOpsApi.js         /admin/deliveries, /admin/couriers, /tracking/*, /admin/reports/*, /admin/exports/*
+  pages/TrackingPage            Figma C11 lookup -> SMS code -> customer-safe tracking (/tracking, /tracking/:reference)
+  owner/OwnerDeliveriesPage     Figma A11 cards, list and calendar views (/owner/delivery)
+  owner/DeliveryDetailDialog    schedule, courier, status, customer update, courier cost, history
+  owner/CouriersPanel           courier records (inside the A14 Delivery Settings tab)
+  owner/OwnerReportsPage        Figma A13 sales, inventory, financial and order profit reports (/owner/reports)
+  owner/DataExportPanel         Figma A15 CSV exports (inside the Module 1 Data page)
+  utils/deliveryStatus.js       delivery status labels and badge tones
+```
+
+The tracking token lives only in page memory; it is sent in the `X-Tracking-Token` header and expires after 30 minutes.

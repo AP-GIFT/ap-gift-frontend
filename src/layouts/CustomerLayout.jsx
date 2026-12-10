@@ -34,7 +34,7 @@ const MAIN_NAV = [
     category: "gift-boxes",
   },
   { to: PATHS.GIFT_BOX, label: "Build a Gift Box" },
-  // Module 8: { to: '/tracking', label: 'Order Tracking' },
+  { to: PATHS.TRACKING, label: 'Order Tracking' },
   { to: PATHS.CONTACT, label: "Contact / WhatsApp" },
 ];
 
@@ -155,6 +155,9 @@ function Footer() {
             </li>
             <li>
               <Link to={PATHS.BULK_INQUIRY}>Bulk and corporate orders</Link>
+            </li>
+            <li>
+              <Link to={PATHS.TRACKING}>Order tracking</Link>
             </li>
             <li>
               <Link to={PATHS.LOGIN}>Login / Register</Link>

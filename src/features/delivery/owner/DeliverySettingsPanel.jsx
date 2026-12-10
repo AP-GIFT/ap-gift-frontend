@@ -7,6 +7,7 @@ import DeliveryDatePicker from '../components/DeliveryDatePicker.jsx'
 import useDeliveryAvailability from '../hooks/useDeliveryAvailability.js'
 import { addMonths, monthStart, shortDate } from '../utils/deliveryDates.js'
 import AreaFormDialog from './AreaFormDialog.jsx'
+import CouriersPanel from './CouriersPanel.jsx'
 
 const DAYS_OPTIONS = [
   { value: 'true', label: 'Monday through Saturday' },
@@ -42,6 +43,7 @@ export default function DeliverySettingsPanel() {
         <div className="flex flex-col gap-4">
           <SchedulingRules settings={settings} onSaved={setSettings} />
           <ServiceAreas areas={settings.areas} onChanged={reload} />
+          <CouriersPanel />
         </div>
         <BlockedDates blockedDates={settings.blockedDates} onChanged={reload} refreshKey={refreshKey} />
       </div>

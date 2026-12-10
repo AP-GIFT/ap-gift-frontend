@@ -30,6 +30,10 @@ export const PATHS = Object.freeze({
   OWNER_ORDERS: '/owner/orders', // Module 4 (A03, A04)
   ACCOUNT_DESIGNS: '/account/designs',
   OWNER_DESIGNS: '/owner/designs',
+  // Delivery, tracking and reports (Module 8)
+  TRACKING: '/tracking',
+  OWNER_DELIVERY: '/owner/delivery',
+  OWNER_REPORTS: '/owner/reports',
   // Owner
   OWNER_ROOT: '/owner',
   OWNER_LOGIN: '/owner/login',

@@ -125,6 +125,7 @@ export default function OrderDetailsPage() {
             <p className="text-small text-muted">Recipient: {order.recipient.name} · {order.recipient.phone}</p>
             {order.recipient.giftMessage && <p className="text-small text-muted">Gift message: “{order.recipient.giftMessage}”</p>}
           </Card>
+          <Link to={`/tracking/${encodeURIComponent(order.reference)}`} className="inline-flex h-11 items-center justify-center rounded-input border border-rose px-5 text-button text-rose">Track Delivery</Link>
           <Link to="/contact" className="inline-flex h-11 items-center justify-center rounded-input border border-rose px-5 text-button text-rose">Contact Owner</Link>
         </aside>
       </div>
