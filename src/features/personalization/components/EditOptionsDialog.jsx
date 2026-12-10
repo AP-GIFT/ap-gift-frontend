@@ -23,7 +23,10 @@ export default function EditOptionsDialog({ line, onClose, onSave }) {
     }
   }, [line.productSlug])
 
+  const canEdit = product && (product.variants.length > 1 || (product.customizationFields ?? []).length > 0)
+
   const save = async () => {
+    if (!canEdit) return
     const found = validateCustomization(product, values, files)
     setErrors(found)
     if (Object.keys(found).length) return
@@ -45,22 +48,26 @@ export default function EditOptionsDialog({ line, onClose, onSave }) {
     <Dialog open onClose={onClose} title={`Edit ${line.productName}`}>
       {!product && !failure && <Spinner label="Loading options" />}
       {product && (
-        <div className="flex flex-col gap-4">
-          {product.variants.length > 1 && (
-            <SelectField label="Option" value={variantId} onChange={(e) => setVariantId(Number(e.target.value))}
-              options={product.variants.map((v) => ({
-                value: v.id,
-                label: `${[v.size, v.color].filter(Boolean).join(' · ') || v.sku}${v.price ? ` · ${formatPrice(v.price)}` : ''}${v.availability === 'OUT_OF_STOCK' ? ' (out of stock)' : ''}`,
-              }))} />
-          )}
-          <CustomizationFields product={product} values={values} files={files} errors={errors}
-            onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))} onFileChange={(k, f) => setFiles((s) => ({ ...s, [k]: f }))} />
-        </div>
+        canEdit ? (
+          <div className="flex flex-col gap-4">
+            {product.variants.length > 1 && (
+              <SelectField label="Option" value={variantId} onChange={(e) => setVariantId(Number(e.target.value))}
+                options={product.variants.map((v) => ({
+                  value: v.id,
+                  label: `${[v.size, v.color].filter(Boolean).join(' · ') || v.sku}${v.price ? ` · ${formatPrice(v.price)}` : ''}${v.availability === 'OUT_OF_STOCK' ? ' (out of stock)' : ''}`,
+                }))} />
+            )}
+            <CustomizationFields product={product} values={values} files={files} errors={errors}
+              onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))} onFileChange={(k, f) => setFiles((s) => ({ ...s, [k]: f }))} />
+          </div>
+        ) : (
+          <p className="text-small text-muted">This gift has no options to change. Remove it to choose a different gift.</p>
+        )
       )}
       {failure && <Alert tone="error" className="mt-4">{failure.message}</Alert>}
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button onClick={save} disabled={!product || busy}>{busy ? 'Saving…' : 'Save Changes'}</Button>
+        <Button onClick={save} disabled={!canEdit || busy}>{busy ? 'Saving…' : 'Save Changes'}</Button>
       </div>
     </Dialog>
   )
