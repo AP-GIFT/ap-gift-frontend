@@ -27,7 +27,7 @@ export default function OwnerOrdersPage() {
     paymentStatus: paymentStatus || undefined,
     deliveryDate: deliveryDate || undefined,
     page,
-    size: 20,
+    size: 10,
   }), params.toString())
 
   const setParam = (changes) => {

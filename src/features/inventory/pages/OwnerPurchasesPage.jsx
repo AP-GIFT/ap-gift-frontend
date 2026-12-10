@@ -22,7 +22,7 @@ export default function OwnerPurchasesPage() {
 
   const summary = useRemote(fetchPurchaseSummary, 'purchase-summary')
   const suppliers = useRemote(fetchSupplierOptions, 'supplier-options')
-  const purchases = useRemote(() => fetchPurchases({ q, supplierId, status, from, page, size: 20 }), searchParams.toString())
+  const purchases = useRemote(() => fetchPurchases({ q, supplierId, status, from, page, size: 10 }), searchParams.toString())
 
   const setParam = (changes) => {
     const params = new URLSearchParams(searchParams)

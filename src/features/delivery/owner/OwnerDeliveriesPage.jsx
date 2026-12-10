@@ -39,11 +39,12 @@ export default function OwnerDeliveriesPage() {
   const [tab, setTab] = useState('list')
   const [filters, setFilters] = useState({ q: '', date: '', courierId: '', status: '' })
   const [query, setQuery] = useState(filters)
+  const [page, setPage] = useState(0)
   const [open, setOpen] = useState(null)
   const couriers = useRemote(fetchCouriers, 'couriers')
 
   useEffect(() => {
-    const t = setTimeout(() => setQuery(filters), 300)
+    const t = setTimeout(() => { setPage(0); setQuery(filters) }, 300)
     return () => clearTimeout(t)
   }, [filters])
 
@@ -81,8 +82,14 @@ export default function OwnerDeliveriesPage() {
           <Card className="mt-4 overflow-x-auto p-0">
             {!list.data ? <div className="p-10"><Spinner label="Loading deliveries" /></div>
               : list.data.rows.length === 0 ? <div className="p-6"><EmptyState title="No deliveries match" description="Confirmed orders with a delivery address appear here." /></div>
-                : <DeliveryTable rows={list.data.rows} onOpen={setOpen} />}
+                : <DeliveryTable rows={list.data.rows.slice(page * 10, (page + 1) * 10)} onOpen={setOpen} />}
           </Card>
+          {list.data && Math.ceil(list.data.rows.length / 10) > 1 && (
+            <div className="mt-4 flex justify-end gap-2">
+              <Button size="sm" variant="ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+              <Button size="sm" variant="ghost" disabled={(page + 1) * 10 >= list.data.rows.length} onClick={() => setPage(page + 1)}>Next</Button>
+            </div>
+          )}
         </>
       ) : (
         <DeliveryMonth today={today} onOpen={setOpen} />

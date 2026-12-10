@@ -209,7 +209,7 @@ export default function OwnerExpensesPage() {
   const [params, setParams] = useSearchParams()
   const f = Object.fromEntries(['from', 'to', 'categoryId', 'status', 'kind', 'q', 'page'].map((k) => [k, params.get(k) ?? '']))
   const page = Number(f.page || 0)
-  const list = useRemote(() => fetchExpenses({ ...f, page, size: 20 }), params.toString())
+  const list = useRemote(() => fetchExpenses({ ...f, page, size: 10 }), params.toString())
   const cats = useRemote(() => fetchExpenseCategories(), 'categories')
   const [dialog, setDialog] = useState(null) // { type: 'form'|'detail'|'categories', expense?, id? }
   const categories = cats.data ?? []

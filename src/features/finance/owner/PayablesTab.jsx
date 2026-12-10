@@ -151,13 +151,16 @@ export default function PayablesTab({ type }) {
   const [status, setStatus] = useState('OPEN')
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(null)
+  const [page, setPage] = useState(0)
   const remote = useRemote(() => cfg.list({ status, q }), `${type}-${status}-${q}`)
   const rows = remote.data
+  const totalPages = rows ? Math.ceil(rows.length / 10) : 0
+  const pagedRows = rows?.slice(page * 10, (page + 1) * 10) ?? []
   return (
     <div className="flex flex-col gap-4">
-      <form className="grid gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-[1fr_220px]" onSubmit={(e) => { e.preventDefault(); setQ(new FormData(e.currentTarget).get('q')) }}>
+      <form className="grid gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-[1fr_220px]" onSubmit={(e) => { e.preventDefault(); setPage(0); setQ(new FormData(e.currentTarget).get('q')) }}>
         <TextField label="Search" name="q" defaultValue={q} placeholder={`${cfg.source}, ${cfg.payee.toLowerCase()} or order reference`} />
-        <SelectField label="Payment status" value={status} onChange={(e) => setStatus(e.target.value)} options={STATUS_FILTERS} />
+        <SelectField label="Payment status" value={status} onChange={(e) => { setPage(0); setStatus(e.target.value) }} options={STATUS_FILTERS} />
       </form>
       {remote.error && <Alert tone="error">{remote.error.message}</Alert>}
       {!rows ? <Spinner label="Loading" /> : rows.length === 0 ? <EmptyState title="Nothing to show" description={cfg.empty} /> : (
@@ -167,7 +170,7 @@ export default function PayablesTab({ type }) {
               <tr>{[cfg.source, cfg.payee, 'Date', 'Owed', 'Paid', 'Outstanding', 'Status', ''].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {rows.map((p) => (
+              {pagedRows.map((p) => (
                 <tr key={p.sourceId}>
                   <td className="px-4 py-3"><Link className="font-semibold text-rose" to={cfg.link(p)}>{p.sourceReference}</Link>{p.linkedOrderReference && <span className="block text-caption text-muted">Order {p.linkedOrderReference}</span>}</td>
                   <td className="px-4 py-3">{p.payeeName}</td>
@@ -181,6 +184,12 @@ export default function PayablesTab({ type }) {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {totalPages > 1 && (
+        <div className="mt-1 flex justify-end gap-2">
+          <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+          <Button size="sm" variant="secondary" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
         </div>
       )}
       <PayableDialog key={open ? `${type}-${open.sourceId}` : 'none'} type={type} payable={open} onClose={() => setOpen(null)} onChanged={remote.reload} />

@@ -70,6 +70,7 @@ function SalesChart({ days }) {
 /** A02 Dashboard Overview (43:36640). Catalog data is live; other blocks come from their modules when built. */
 export default function OwnerDashboardPage() {
   const [range, setRange] = useState(7)
+  const [recentOrdersPage, setRecentOrdersPage] = useState(0)
   const to = isoDaysAgo(0)
   const from = isoDaysAgo(range - 1)
   const { data, error, loading, reload } = useRemote(() => fetchDashboard(from, to), `${from}:${to}`)
@@ -151,13 +152,14 @@ export default function OwnerDashboardPage() {
         <div className="mt-4">
           {ok(orders) ? (
             orders.data.recentOrders.length === 0 ? <Unavailable section={{ message: 'No orders yet.' }} /> : (
-              <div className="overflow-x-auto rounded-card border border-border bg-surface">
+              <>
+                <div className="overflow-x-auto rounded-card border border-border bg-surface">
                 <table className="w-full min-w-[48rem] text-left text-small">
                   <thead className="bg-rose-pale text-ink">
                     <tr>{['Order Reference', 'Customer', 'Order Type', 'Total', 'Order Status', 'Payment Status'].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {orders.data.recentOrders.map((o) => (
+                    {orders.data.recentOrders.slice(recentOrdersPage * 10, (recentOrdersPage + 1) * 10).map((o) => (
                       <tr key={o.orderReference}>
                         <td className="px-4 py-3 font-medium text-rose">{o.orderReference}</td>
                         <td className="px-4 py-3">{o.customerName}</td>
@@ -169,7 +171,14 @@ export default function OwnerDashboardPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+                </div>
+                {Math.ceil(orders.data.recentOrders.length / 10) > 1 && (
+                  <div className="mt-4 flex justify-end gap-2">
+                    <Button size="sm" variant="ghost" disabled={recentOrdersPage === 0} onClick={() => setRecentOrdersPage(recentOrdersPage - 1)}>Previous</Button>
+                    <Button size="sm" variant="ghost" disabled={(recentOrdersPage + 1) * 10 >= orders.data.recentOrders.length} onClick={() => setRecentOrdersPage(recentOrdersPage + 1)}>Next</Button>
+                  </div>
+                )}
+              </>
             )
           ) : <Unavailable section={orders} />}
         </div>

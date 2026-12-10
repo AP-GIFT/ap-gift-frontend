@@ -25,7 +25,7 @@ export default function OwnerInventoryPage() {
 
   const summary = useRemote(fetchInventorySummary, 'inventory-summary')
   const categories = useRemote(fetchCategories, 'categories')
-  const inventory = useRemote(() => fetchInventory({ q, categoryId, status, page, size: 20 }), searchParams.toString())
+  const inventory = useRemote(() => fetchInventory({ q, categoryId, status, page, size: 10 }), searchParams.toString())
 
   const setParam = (changes) => {
     const params = new URLSearchParams(searchParams)

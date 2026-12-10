@@ -21,7 +21,7 @@ export default function OwnerSuppliersPage() {
   const [notice, setNotice] = useState(null)
 
   const types = useRemote(fetchSupplierTypes, 'supplier-types')
-  const suppliers = useRemote(() => fetchSuppliers({ q, type, active, page, size: 20 }), searchParams.toString())
+  const suppliers = useRemote(() => fetchSuppliers({ q, type, active, page, size: 10 }), searchParams.toString())
 
   const setParam = (changes) => {
     const params = new URLSearchParams(searchParams)

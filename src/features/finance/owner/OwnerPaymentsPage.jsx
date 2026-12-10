@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Alert, Button, EmptyState, SelectField, Spinner, Tabs, TextField } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
@@ -25,7 +26,7 @@ function CustomerPayments({ params, setParam }) {
   const method = params.get('method') ?? ''
   const q = params.get('q') ?? ''
   const page = Number(params.get('page') ?? 0)
-  const remote = useRemote(() => fetchCustomerPayments({ status, method, q, page, size: 20 }), `${status}-${method}-${q}-${page}`)
+  const remote = useRemote(() => fetchCustomerPayments({ status, method, q, page, size: 10 }), `${status}-${method}-${q}-${page}`)
   const data = remote.data
   return (
     <div className="flex flex-col gap-4">
@@ -76,17 +77,21 @@ function CustomerPayments({ params, setParam }) {
 function ReceiptQueue() {
   const remote = useRemote(() => fetchProofQueue(), 'queue')
   const rows = remote.data
+  const [page, setPage] = useState(0)
+  const totalPages = rows ? Math.ceil(rows.length / 10) : 0
+  const pagedRows = rows?.slice(page * 10, (page + 1) * 10) ?? []
   if (remote.error) return <Alert tone="error">{remote.error.message}</Alert>
   if (!rows) return <Spinner label="Loading receipts" />
   if (rows.length === 0) return <EmptyState title="No receipts waiting" description="Bank transfer receipts submitted by customers appear here for manual verification." />
   return (
-    <div className="overflow-x-auto rounded-card border border-border bg-surface">
-      <table className="w-full min-w-[900px] text-small">
+    <div>
+      <div className="overflow-x-auto rounded-card border border-border bg-surface">
+        <table className="w-full min-w-[900px] text-small">
         <thead className="bg-rose-pale text-left">
           <tr>{['Submitted', 'Order', 'Customer', 'Bank reference', 'Reported amount', 'Outstanding', 'Receipt', ''].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {rows.map((p) => (
+          {pagedRows.map((p) => (
             <tr key={p.proofId}>
               <td className="px-4 py-3">{formatDate(p.submittedAt, { dateStyle: 'medium', timeStyle: 'short' })}<span className="block text-caption text-muted">Transferred {formatDate(p.paymentDate)}</span></td>
               <td className="px-4 py-3 font-semibold">{p.orderReference}</td>
@@ -99,7 +104,14 @@ function ReceiptQueue() {
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-end gap-2">
+          <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+          <Button size="sm" variant="secondary" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
+        </div>
+      )}
     </div>
   )
 }

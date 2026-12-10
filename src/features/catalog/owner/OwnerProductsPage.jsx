@@ -30,7 +30,7 @@ export default function OwnerProductsPage() {
   const summary = useRemote(fetchCatalogSummary, 'summary')
   const categories = useRemote(fetchAdminCategories, 'admin-categories')
   const products = useRemote(
-    () => fetchAdminProducts({ q, categoryId, status: status === 'ALL' ? ['ACTIVE', 'INACTIVE', 'ARCHIVED'] : status, pricingMode, page, size: 20 }),
+    () => fetchAdminProducts({ q, categoryId, status: status === 'ALL' ? ['ACTIVE', 'INACTIVE', 'ARCHIVED'] : status, pricingMode, page, size: 10 }),
     searchParams.toString(),
   )
 
