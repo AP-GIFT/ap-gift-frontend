@@ -83,7 +83,7 @@ export default function OwnerQuotationPage() {
   // Only trust the edit state while it belongs to the current draft. After a send the reloaded list has
   // no draft, so this is null in the same render (reading draft.* there crashed the page).
   const editing = draft && editState?.id === draft.id ? editState : null
-  if (draft && !editing) {
+  if (draft && order.data && !editing) {
     setEditing({ id: draft.id, version: draft.version, state: draftState(draft, requestedItems) })
     setValidation(null)
   }
@@ -128,10 +128,8 @@ export default function OwnerQuotationPage() {
     if (!editing || !draft?.canEdit) return
     const signature = draftSignature(editing.state)
     if (savedDraftRef.current?.id !== editing.id) {
-      savedDraftRef.current = { id: editing.id, signature }
+      savedDraftRef.current = { id: editing.id, signature: draftSignature(draftState(draft)) }
       savedDraftResponseRef.current = draft
-      setAutoSaveStatus('saved')
-      return
     }
     if (savedDraftRef.current.signature === signature) {
       setAutoSaveStatus('saved')

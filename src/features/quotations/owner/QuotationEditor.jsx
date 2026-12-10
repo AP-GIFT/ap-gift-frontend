@@ -2,7 +2,13 @@ import { Fragment, useState } from 'react'
 import { Button, SelectField, TextArea, TextField } from '../../../components/ui'
 import { formatMoney } from '../../../utils/format.js'
 import { CHARGE_TYPES } from '../utils/quotationFormat.js'
-import { draftTotals, nextKey } from '../utils/quotationDraft.js'
+import {
+  draftTotals,
+  giftBoxComponentLine,
+  giftBoxComponentTitle,
+  giftBoxComponentUnitPrice,
+  nextKey,
+} from '../utils/quotationDraft.js'
 import ProductPickerDialog from './ProductPickerDialog.jsx'
 
 
@@ -58,10 +64,25 @@ export default function QuotationEditor({ state, orderItems = [], onChange, disa
       rows.push({ type: 'line', line })
     }
   }
+  for (const giftBox of giftBoxes.values()) {
+    if (!handledBoxes.has(giftBox.itemReference)) {
+      handledBoxes.add(giftBox.itemReference)
+      rows.push({ type: 'gift-box', giftBox, lines: [] })
+    }
+  }
 
   const requestedQuantity = (line, giftBox) => {
     const component = giftBox?.components.find((item) => item.variantId != null && item.variantId === line.variantId)
     return component?.quantity ?? line.requestedQuantity ?? '-'
+  }
+
+  const isComponentQuoted = (component, giftBox, lines) => {
+    const title = giftBoxComponentTitle(component)
+    return lines.some((line) =>
+      line.sourceItemReference === giftBox.itemReference
+      && (component.variantId != null
+        ? line.variantId === component.variantId
+        : line.variantId == null && line.title === title))
   }
 
   const lineRow = (line, giftBox) => (
@@ -87,7 +108,7 @@ export default function QuotationEditor({ state, orderItems = [], onChange, disa
         {!disabled && (
           <div className="flex flex-col items-end gap-1">
             {line.sourceItemReference && <button type="button" className="text-caption text-rose" onClick={() => setPicker({ mode: 'replace', key: line.key })}>{giftBox ? 'Change item' : 'Propose Alternative'}</button>}
-            {state.lines.length > 1 && <button type="button" className="text-caption text-danger" onClick={() => set({ lines: state.lines.filter((item) => item.key !== line.key) })}>Remove</button>}
+            <button type="button" className="text-caption text-danger" onClick={() => set({ lines: state.lines.filter((item) => item.key !== line.key) })}>Remove</button>
           </div>
         )}
       </td>
@@ -128,7 +149,33 @@ export default function QuotationEditor({ state, orderItems = [], onChange, disa
                     {expanded && !disabled && (
                       <tr className="bg-cream/50">
                         <td colSpan="7" className="px-3 py-2">
-                          <Button size="sm" variant="secondary" onClick={() => setPicker({ mode: 'add-to-gift-box', sourceItemReference: row.giftBox.itemReference })}>Add item to this gift box</Button>
+                          <div className="flex flex-wrap items-end gap-3">
+                            <SelectField
+                              label="Customer-selected items"
+                              value=""
+                              className="min-w-64 flex-1"
+                              options={[
+                                { value: '', label: 'Choose an item from this gift box' },
+                                ...row.giftBox.components.map((component, index) => {
+                                  const quoted = isComponentQuoted(component, row.giftBox, row.lines)
+                                  const price = giftBoxComponentUnitPrice(row.giftBox, component)
+                                  return {
+                                    value: String(index),
+                                    label: `${giftBoxComponentTitle(component)} × ${component.quantity}${price ? ` · ${formatMoney(price)}` : ''}${quoted ? ' · Already in quotation' : ''}`,
+                                    disabled: quoted,
+                                  }
+                                }),
+                              ]}
+                              onChange={(event) => {
+                                if (event.target.value === '') return
+                                const component = row.giftBox.components[Number(event.target.value)]
+                                if (component && !isComponentQuoted(component, row.giftBox, row.lines)) {
+                                  set({ lines: [...state.lines, giftBoxComponentLine(row.giftBox, component, row.giftBox.itemReference)] })
+                                }
+                              }}
+                            />
+                            <Button size="sm" variant="secondary" onClick={() => setPicker({ mode: 'add-to-gift-box', sourceItemReference: row.giftBox.itemReference })}>Add new item to this gift box</Button>
+                          </div>
                         </td>
                       </tr>
                     )}

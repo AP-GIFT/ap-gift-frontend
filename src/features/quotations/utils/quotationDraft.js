@@ -3,27 +3,46 @@
 let keySeq = 0
 export const nextKey = () => `line-${++keySeq}`
 
-/** Converts a draft view into editable form state. */
-export function draftState(q, orderItems = []) {
-  const giftBoxes = new Map(orderItems.filter((item) => item.itemType === 'GIFT_BOX').map((item) => [item.itemReference, item]))
-  const componentLines = (item, sourceItemReference) => item.components.map((component) => ({
+export const giftBoxComponentTitle = (component) =>
+  component.variantLabel ? `${component.name} · ${component.variantLabel}` : component.name
+
+export function giftBoxComponentUnitPrice(box, component) {
+  const quantity = Number(component.quantity)
+  if (component.unitPrice != null) return String(component.unitPrice)
+  if (component.lineTotal != null && quantity > 0) {
+    return (Number(component.lineTotal) / quantity).toFixed(2)
+  }
+  if (component.type === 'PRODUCT' && box.components.length === 1 && quantity > 0 && box.lineTotal != null) {
+    return (Number(box.lineTotal) / quantity).toFixed(2)
+  }
+  return ''
+}
+
+export function giftBoxComponentLine(box, component, sourceItemReference) {
+  return {
     key: nextKey(),
     sourceItemReference,
     variantId: component.variantId,
-    title: component.variantLabel ? `${component.name} · ${component.variantLabel}` : component.name,
+    title: giftBoxComponentTitle(component),
     requestedQuantity: component.quantity,
     quantity: String(component.quantity),
-    unitPrice: component.unitPrice ?? '0.00',
+    unitPrice: giftBoxComponentUnitPrice(box, component),
     note: '',
     substitution: false,
     availability: null,
-  }))
+  }
+}
+
+/** Converts a draft view into editable form state. */
+export function draftState(q, orderItems = []) {
+  const giftBoxes = new Map(orderItems.filter((item) => item.itemType === 'GIFT_BOX').map((item) => [item.itemReference, item]))
+  const componentLines = (item, sourceItemReference) =>
+    item.components.map((component) => giftBoxComponentLine(item, component, sourceItemReference))
   return {
     lines: q.items.flatMap((i) => {
       const giftBox = giftBoxes.get(i.sourceItemReference)
-      // A gift box arrives as one request line but its selected products are immutable order components.
-      // Seed a draft with those component lines so the owner can quote, replace or remove each selection.
-      if (giftBox && i.variantId == null && i.title === giftBox.title && giftBox.components.length > 0) {
+      // A gift box arrives as one request line; seed its editable quote from the customer's saved components.
+      if (giftBox && i.variantId == null && i.title === giftBox.title) {
         return componentLines(giftBox, i.sourceItemReference)
       }
       return [{
@@ -53,6 +72,7 @@ export function draftBody(state, version) {
       sourceItemReference: l.sourceItemReference || null,
       variantId: l.variantId ?? null,
       title: l.title,
+      substitution: Boolean(l.substitution),
       quantity: Number(l.quantity),
       unitPrice: l.unitPrice === '' ? null : String(l.unitPrice),
       note: l.note.trim() || null,
