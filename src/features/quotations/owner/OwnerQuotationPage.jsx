@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { OrderCostingPanel } from '../../finance'
 import { Alert, Button, Card, Dialog, Spinner, TextArea } from '../../../components/ui'
@@ -22,6 +22,7 @@ import { draftBody, draftState, draftTotals } from '../utils/quotationDraft.js'
 import QuotationEditor from './QuotationEditor.jsx'
 
 const CLOSED = ['CANCELLED', 'DECLINED']
+const draftSignature = (state) => JSON.stringify(draftBody(state, null))
 
 function DesignSection({ link }) {
   const [design, setDesign] = useState(null)
@@ -70,6 +71,11 @@ export default function OwnerQuotationPage() {
   const [validation, setValidation] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [reason, setReason] = useState('')
+  const [autoSaveStatus, setAutoSaveStatus] = useState('saved')
+  const latestEditingRef = useRef(null)
+  const savedDraftRef = useRef(null)
+  const savedDraftResponseRef = useRef(null)
+  const saveQueueRef = useRef(Promise.resolve())
 
   const list = quotes.data
   const draft = list?.quotations.find((q) => q.status === 'DRAFT')
@@ -81,6 +87,63 @@ export default function OwnerQuotationPage() {
     setValidation(null)
   }
   if (!draft && editState) setEditing(null)
+
+  useEffect(() => {
+    latestEditingRef.current = editing
+  }, [editing])
+
+  const persistLatestDraft = useCallback((force = false) => {
+    const request = saveQueueRef.current.catch(() => {}).then(async () => {
+      const current = latestEditingRef.current
+      if (!current) return null
+      const signature = draftSignature(current.state)
+      const alreadySaved = savedDraftRef.current?.id === current.id
+        && savedDraftRef.current.signature === signature
+      if (alreadySaved && !force) {
+        return { quotation: savedDraftResponseRef.current, signature }
+      }
+
+      setAutoSaveStatus('saving')
+      const quotation = await saveQuotationDraft(current.id, draftBody(current.state, current.version))
+      savedDraftRef.current = { id: current.id, signature }
+      savedDraftResponseRef.current = quotation
+      const latest = latestEditingRef.current
+      if (latest?.id === quotation.id) {
+        const next = { ...latest, version: quotation.version }
+        latestEditingRef.current = next
+        setEditing((value) => value?.id === quotation.id ? { ...value, version: quotation.version } : value)
+        setAutoSaveStatus(draftSignature(next.state) === signature ? 'saved' : 'unsaved')
+      }
+      return { quotation, signature }
+    }).catch((saveError) => {
+      setAutoSaveStatus('error')
+      throw saveError
+    })
+    saveQueueRef.current = request.catch(() => {})
+    return request
+  }, [])
+
+  useEffect(() => {
+    if (!editing || !draft?.canEdit) return
+    const signature = draftSignature(editing.state)
+    if (savedDraftRef.current?.id !== editing.id) {
+      savedDraftRef.current = { id: editing.id, signature }
+      savedDraftResponseRef.current = draft
+      setAutoSaveStatus('saved')
+      return
+    }
+    if (savedDraftRef.current.signature === signature) {
+      setAutoSaveStatus('saved')
+      return
+    }
+
+    setAutoSaveStatus('unsaved')
+    setError(null)
+    const timer = setTimeout(() => {
+      persistLatestDraft().catch(setError)
+    }, 700)
+    return () => clearTimeout(timer)
+  }, [draft, editing, persistLatestDraft])
 
   if (order.error) return <Alert tone="error">{order.error.status === 404 ? 'Order not found.' : order.error.message}</Alert>
   if (quotes.error) return <Alert tone="error">{quotes.error.message}</Alert>
@@ -107,20 +170,22 @@ export default function OwnerQuotationPage() {
     }
   }
 
-  const save = () => saveQuotationDraft(editing.id, draftBody(editing.state, editing.version))
-  async function saveDraft() {
-    await run('save', async () => {
-      const saved = await save()
-      setEditing({ id: saved.id, version: saved.version, state: draftState(saved) })
-    }, 'Draft saved.')
-  }
   async function check() {
     setBusy('check')
     setError(null)
     try {
-      const saved = await save()
-      setEditing({ id: saved.id, version: saved.version, state: draftState(saved) })
-      setValidation(await validateQuotation(saved.id))
+      const saved = await persistLatestDraft(true)
+      if (!saved) return
+      const current = latestEditingRef.current
+      if (current?.id === saved.quotation.id && draftSignature(current.state) === saved.signature) {
+        const state = draftState(saved.quotation)
+        const next = { ...current, version: saved.quotation.version, state }
+        latestEditingRef.current = next
+        savedDraftRef.current = { id: next.id, signature: draftSignature(state) }
+        savedDraftResponseRef.current = saved.quotation
+        setEditing(next)
+      }
+      setValidation(await validateQuotation(saved.quotation.id))
     } catch (err) {
       setError(err)
     } finally {
@@ -129,8 +194,9 @@ export default function OwnerQuotationPage() {
   }
   async function send() {
     const ok = await run('send', async () => {
-      const saved = await save()
-      await sendQuotation(saved.id, { version: saved.version })
+      const saved = await persistLatestDraft()
+      if (!saved) return
+      await sendQuotation(saved.quotation.id, { version: saved.quotation.version })
     }, 'Quotation sent. The order is confirmed only after the customer accepts it.')
     if (ok) {
       // Show the version just sent (the newest non-draft) once the list reloads.
@@ -191,7 +257,11 @@ export default function OwnerQuotationPage() {
             {!list.canCreateVersion && !editing && list.createBlockedReason && <p className="mt-2 text-small text-muted">{list.createBlockedReason}</p>}
             {editing ? (
               <div className="mt-4">
-                <QuotationEditor state={editing.state} onChange={(state) => setEditing({ ...editing, state })}
+                <QuotationEditor state={editing.state} onChange={(state) => {
+                  const next = { ...editing, state }
+                  latestEditingRef.current = next
+                  setEditing(next)
+                }}
                   disabled={!draft.canEdit} onCheckAvailability={check} checking={busy === 'check'} />
                 {validation && (
                   <Alert tone={validation.ok ? 'success' : 'error'} className="mt-4" title={validation.ok ? 'Ready to send' : 'Not ready to send'}>
@@ -244,7 +314,12 @@ export default function OwnerQuotationPage() {
             <Card>
               <h2 className="text-2xl">Quotation actions</h2>
               <div className="mt-3 flex flex-col gap-3">
-                <Button variant="secondary" loading={busy === 'save'} onClick={saveDraft}>Save Draft</Button>
+                <p className="text-caption text-muted" role="status" aria-live="polite">
+                  {autoSaveStatus === 'saving' && 'Saving changes…'}
+                  {autoSaveStatus === 'unsaved' && 'Changes will save automatically.'}
+                  {autoSaveStatus === 'saved' && 'All changes saved.'}
+                  {autoSaveStatus === 'error' && 'Auto-save failed. Check the error above and try again.'}
+                </p>
                 <Button variant="secondary" onClick={() => setDialog('preview')}>Preview Quotation</Button>
                 <Button loading={busy === 'send'} onClick={() => setDialog('send')}>Send Quotation</Button>
               </div>
