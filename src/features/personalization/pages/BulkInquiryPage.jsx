@@ -85,7 +85,7 @@ export default function BulkInquiryPage() {
       }
       if (form.quantity && rules && Number(form.quantity) < rules.minimumQuantity) found.quantity = `Bulk inquiries start at ${rules.minimumQuantity} items.`
       if (form.preferredDate && rules && form.preferredDate < rules.earliestPreferredDate) found.preferredDate = `Choose ${rules.earliestPreferredDate} or later.`
-      if (form.preferredDate && new Date(`${form.preferredDate}T00:00:00`).getDay() === 0) found.preferredDate = 'Sundays are unavailable.'
+      if (form.preferredDate && rules && !rules.sundayDeliveries && new Date(`${form.preferredDate}T00:00:00`).getDay() === 0) found.preferredDate = 'Sundays are unavailable.'
     }
     setErrors(found)
     return Object.keys(found).length === 0
@@ -164,7 +164,7 @@ export default function BulkInquiryPage() {
             <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
               {days.map((d) => {
                 const value = iso(d)
-                const sunday = d.getDay() === 0
+                const sunday = !rules.sundayDeliveries && d.getDay() === 0
                 return (
                   <button key={value} type="button" disabled={sunday} aria-pressed={form.preferredDate === value} onClick={() => setForm((f) => ({ ...f, preferredDate: value }))}
                     className={cn('rounded-input border p-2 text-left text-caption', form.preferredDate === value ? 'border-rose bg-rose-pale text-rose' : 'border-border bg-surface', sunday && 'cursor-not-allowed opacity-50')}>
@@ -173,7 +173,7 @@ export default function BulkInquiryPage() {
                 )
               })}
             </div>
-            <p className="mt-2 text-caption text-muted">Minimum {rules.minLeadWorkingDays} working days. Sundays cannot be selected; public holidays and blocked dates are confirmed by the owner.</p>
+            <p className="mt-2 text-caption text-muted">Minimum {rules.minLeadWorkingDays} working days. {rules.sundayDeliveries ? 'Public' : 'Sundays cannot be selected; public'} holidays and blocked dates are confirmed by the owner.</p>
           </div>
           <TextField label="Delivery area" required maxLength={120} hint="The owner checks whether the requested area can be served." value={form.deliveryArea} error={errors.deliveryArea} onChange={set('deliveryArea')} />
           <TextField label="Optional customer budget (LKR)" inputMode="decimal" hint="Budget guidance only, not a bulk quotation or automatic discount." value={form.budget} error={errors.budget} onChange={set('budget')} />
@@ -212,7 +212,7 @@ export default function BulkInquiryPage() {
           )}
         </aside>
       </div>
-      <p className="mt-8 text-caption text-muted">Login or registration is required before final inquiry submission. Minimum delivery lead time is 3 working days; Sundays and public holidays remain unavailable.</p>
+      <p className="mt-8 text-caption text-muted">Login or registration is required before final inquiry submission. Minimum delivery lead time is 3 working days; available delivery days are confirmed by the owner.</p>
 
       <Dialog open={loginPrompt} onClose={() => setLoginPrompt(false)} title="Login required">
         <p className="text-small">Your draft is saved. Please log in or register to submit it; the draft stays with you.</p>

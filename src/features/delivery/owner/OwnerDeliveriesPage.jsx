@@ -95,8 +95,8 @@ export default function OwnerDeliveriesPage() {
       <div className="mt-6 rounded-card bg-[#F3E9D8] p-5 text-small">
         <p className="font-medium">Scheduling rules</p>
         <p className="mt-1 text-muted">
-          Allow at least three working days. Sundays, public holidays and blocked dates are unavailable; cake orders may be
-          scheduled only in approved nearby areas. Courier cost stays private.
+          Allow at least three working days. Blocked dates are always unavailable; Saturdays, Sundays and public holidays
+          follow Delivery Settings. Cake orders may be scheduled only in approved nearby areas. Courier cost stays private.
         </p>
       </div>
       {open && (

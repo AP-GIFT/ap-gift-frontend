@@ -57,3 +57,16 @@ export const STATUS_LABELS = {
   BLOCKED: 'Blocked by shop',
   BEYOND_HORIZON: 'Too far ahead to book',
 }
+
+/**
+ * Non-working days under the owner's delivery settings, e.g. "Sundays, public holidays and dates blocked by the
+ * shop". Missing flags (older API) count as closed, matching the backend defaults.
+ */
+export function nonWorkingDaysText(rules) {
+  const parts = []
+  if (!rules?.sundayDeliveries) parts.push('Sundays')
+  if (!rules?.publicHolidayDeliveries) parts.push('public holidays')
+  if (rules && !rules.saturdayDeliveries) parts.push('Saturdays')
+  parts.push('dates blocked by the shop')
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
+}

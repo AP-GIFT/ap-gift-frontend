@@ -163,7 +163,7 @@ export default function ProductDetailPage() {
 
           <div className="mt-6 rounded-card bg-rose-pale p-5">
             <p className="font-medium text-rose">A little planning makes it perfect.</p>
-            <p className="mt-2 text-small text-ink">{preparationText(current.preparationDays)}. Minimum 3 working days. No deliveries on Sundays or public holidays.</p>
+            <p className="mt-2 text-small text-ink">{preparationText(current.preparationDays)}. Minimum 3 working days. Unavailable delivery dates are shown at checkout.</p>
             <p className="mt-2 text-small text-muted">Cash on delivery and bank transfer supported. Login or registration is required before checkout, not for browsing.</p>
           </div>
         </div>
@@ -177,7 +177,7 @@ export default function ProductDetailPage() {
         <section className="rounded-card border border-border bg-surface p-6">
           <h2 className="text-2xl">Delivery Information</h2>
           <p className="mt-3 text-small text-muted">
-            Minimum lead time is 3 working days. Sundays and Sri Lankan public holidays are unavailable for delivery.
+            Minimum lead time is 3 working days. Closed days and public holidays set by the shop are shown when you choose a delivery date.
             {current.category.slug === 'customized-cakes' && ' Customized cakes are delivered to nearby areas only.'}
           </p>
         </section>

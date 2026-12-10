@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Alert } from '../../../components/ui'
 import { formatMoney } from '../../../utils/format.js'
 import useDeliveryAvailability from '../hooks/useDeliveryAvailability.js'
-import { addMonths, longDate, monthStart } from '../utils/deliveryDates.js'
+import { addMonths, longDate, monthStart, nonWorkingDaysText } from '../utils/deliveryDates.js'
 import DeliveryAreaSelect from './DeliveryAreaSelect.jsx'
 import DeliveryCalendar from './DeliveryCalendar.jsx'
 
@@ -94,8 +94,7 @@ export default function DeliveryDatePicker({
             <span className="text-label">Earliest delivery: </span>{longDate(data.earliestDate)}
           </p>
           <p className="text-muted">
-            Needs at least {data.requiredWorkingDays} working days, excluding Sundays, public holidays
-            {data.rules.saturdayDeliveries ? '' : ', Saturdays'} and dates blocked by the shop.
+            Needs at least {data.requiredWorkingDays} working days, excluding {nonWorkingDaysText(data.rules)}.
           </p>
           {data.preparation.map((note) => (
             <p key={note.productId} className="rounded-input bg-gold-soft px-4 py-2 text-ink">
@@ -115,12 +114,12 @@ export default function DeliveryDatePicker({
           onMonthChange={(delta) => setMonth(addMonths(shownMonth, delta))}
           canGoBack={Boolean(today) && shownMonth > monthStart(today)}
           canGoForward={Boolean(data) && addMonths(shownMonth, 1) <= data.rules.lastBookableDate}
-          footnote={`The ${data?.requiredWorkingDays ?? 3} working days exclude Sundays, public holidays and any other configured non-working days.`}
+          footnote={`The ${data?.requiredWorkingDays ?? 3} working days exclude ${nonWorkingDaysText(data?.rules)}.`}
         />
       )}
       {value.date && <p className="text-label text-ink">Requested delivery: {longDate(value.date)}</p>}
       {dateNote && <p className="text-caption text-muted">{dateNote}</p>}
-      {data && !data.holidayCalendarConfigured && (
+      {data && !data.rules.publicHolidayDeliveries && !data.holidayCalendarConfigured && (
         <p className="text-caption text-muted">Public holiday dates for this period are still being added by the shop; it will contact you if your date is affected.</p>
       )}
     </div>

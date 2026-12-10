@@ -412,7 +412,7 @@ export default function GiftBoxBuilderPage({ step = 'choose' }) {
       </div>
       <div className="mt-10 grid gap-4 rounded-card bg-rose-pale p-5 text-small md:grid-cols-2">
         <p>Browse and build without logging in. Register or login only before submitting your order through checkout.</p>
-        <p>Minimum 3 working days. Sundays and public holidays are unavailable for delivery. Revised owner quotations require your acceptance.</p>
+        <p>Minimum 3 working days. Unavailable delivery dates are shown at checkout. Revised owner quotations require your acceptance.</p>
       </div>
     </div>
   )

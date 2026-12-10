@@ -116,7 +116,7 @@ function ScheduleForm({ row, busy, onSubmit }) {
     <Section title="Confirmed delivery date" onSubmit={() => onSubmit({ confirmedDate: date, customerMessage: message || null })}>
       <TextField label="Delivery date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
       <TextField label="Message to customer (optional)" value={message} maxLength={300} onChange={(e) => setMessage(e.target.value)} />
-      <p className="text-caption text-muted">Sundays, holidays, blocked dates and cake-area rules are checked by the server.</p>
+      <p className="text-caption text-muted">Delivery days, holidays, blocked dates and cake-area rules from Delivery Settings are checked by the server.</p>
       <Button type="submit" size="sm" className="self-start" loading={busy} disabled={!date}>Save Date</Button>
     </Section>
   )
