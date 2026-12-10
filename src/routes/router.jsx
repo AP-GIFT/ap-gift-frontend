@@ -50,17 +50,12 @@ import OwnerJobsPage from '../features/quotations/owner/OwnerJobsPage.jsx'
 import OwnerQuotationPage from '../features/quotations/owner/OwnerQuotationPage.jsx'
 import ServiceProvidersPage from '../features/quotations/owner/ServiceProvidersPage.jsx'
 import QuotationReviewPage from '../features/quotations/pages/QuotationReviewPage.jsx'
-import IntegrationSlotPage from '../pages/IntegrationSlotPage.jsx'
+import { OwnerDeliveriesPage, OwnerReportsPage, TrackingPage } from '../features/delivery'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 import SetupPage from '../pages/SetupPage.jsx'
 import SignInPendingPage from '../pages/SignInPendingPage.jsx'
 import RequireRole from './RequireRole.jsx'
 
-/** Owner screens that other modules build. Each route shows an honest integration slot until then. */
-const OWNER_SLOTS = [
-  { path: 'delivery', title: 'Delivery Management', module: 'Module 8 (Delivery, Tracking and Reporting)' },
-  { path: 'reports', title: 'Reports', module: 'Module 8 (Delivery, Tracking and Reporting)' },
-]
 
 /**
  * Route groups:
@@ -92,6 +87,8 @@ export const router = createBrowserRouter([
       { path: 'gift-box/review', element: <GiftBoxBuilderPage step="review" /> },
       { path: 'gift-box/special-request', element: <SpecialRequestPage /> },
       { path: 'bulk-inquiry', element: <BulkInquiryPage /> },
+      { path: 'tracking', element: <TrackingPage /> },
+      { path: 'tracking/:reference', element: <TrackingPage /> },
       {
         element: <RequireRole role={ROLES.CUSTOMER} />,
         children: [
@@ -152,10 +149,8 @@ export const router = createBrowserRouter([
           { path: 'expenses', element: <OwnerExpensesPage /> },
           { path: 'settings', element: <OwnerSettingsPage /> },
           { path: 'data', element: <OwnerDataPage /> },
-          ...OWNER_SLOTS.map(({ path, title, module }) => ({
-            path,
-            element: <IntegrationSlotPage title={title} module={module} />,
-          })),
+          { path: 'delivery', element: <OwnerDeliveriesPage /> },
+          { path: 'reports', element: <OwnerReportsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

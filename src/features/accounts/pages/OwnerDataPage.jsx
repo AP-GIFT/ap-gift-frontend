@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Alert, Button, Card, Dialog, EmptyState, PasswordField, Spinner, StatusBadge, TextField } from '../../../components/ui'
 import { PATHS } from '../../../constants/routes.js'
+import { DataExportPanel } from '../../delivery'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { createBackup, downloadBackup, fetchBackups, fetchBackupStatus, restoreBackup } from '../api/backupApi.js'
 import { errorMessage } from '../utils/errors.js'
@@ -18,7 +19,7 @@ function formatSize(bytes) {
 
 const when = (value) => (value ? new Date(value).toLocaleString() : '-')
 
-/** A15 Data and Backup Management. Data export (Module 8) is an integration slot. */
+/** A15 Data Export and Backup. The Data Export card is Module 8; backups are Module 1. */
 export default function OwnerDataPage() {
   const { endSession } = useAuth()
   const navigate = useNavigate()
@@ -112,12 +113,7 @@ export default function OwnerDataPage() {
             {status?.running ? 'Backup in progress' : 'Create Backup'}
           </Button>
         </Card>
-        <Card className="flex flex-col gap-3">
-          <h2 className="text-2xl">Data Export</h2>
-          <Alert tone="info" title="Provided by Module 8">
-            CSV exports of orders, customers and sales are built in the delivery and reporting module and will appear here.
-          </Alert>
-        </Card>
+        <DataExportPanel />
       </div>
 
       <Card className="flex flex-col gap-3">
