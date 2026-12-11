@@ -4,6 +4,8 @@ import { isSriLankanPhone } from '../../../utils/phone.js'
 import { SRI_LANKA_DISTRICTS } from '../constants/districts.js'
 import { errorMessage, fieldErrorMap } from '../utils/errors.js'
 
+const QUICK_LABELS = ['Home', 'Work', 'Family', 'Gift Recipient']
+
 const EMPTY = {
   label: 'Home',
   recipientName: '',
@@ -57,7 +59,9 @@ export default function AddressForm({ initial, onSave, onCancel, canChooseDefaul
         makeDefault: form.makeDefault,
       })
     } catch (error) {
-      setErrors(fieldErrorMap(error))
+      const map = fieldErrorMap(error)
+      if (error.code === 'INVALID_PHONE') map.recipientPhone = error.message
+      setErrors(map)
       setStatus({ saving: false, error })
     }
   }
@@ -65,7 +69,31 @@ export default function AddressForm({ initial, onSave, onCancel, canChooseDefaul
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
       {status.error && <Alert tone="error" className="md:col-span-2">{errorMessage(status.error)}</Alert>}
-      <TextField label="Address name" value={form.label} onChange={set('label')} error={errors.label} required maxLength={40} />
+      <div className="flex flex-col gap-2">
+        <TextField label="Address name" value={form.label} onChange={set('label')} error={errors.label} required maxLength={40} />
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick address names">
+          {QUICK_LABELS.map((preset) => {
+            const active = form.label.trim().toLowerCase() === preset.toLowerCase()
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  setForm((f) => ({ ...f, label: preset }))
+                  setErrors((e) => (e.label ? { ...e, label: undefined } : e))
+                }}
+                className={
+                  active
+                    ? 'rounded-full border border-rose bg-rose-pale px-2.5 py-0.5 text-caption font-medium text-rose'
+                    : 'rounded-full border border-border bg-surface px-2.5 py-0.5 text-caption text-muted hover:border-rose/40 hover:text-ink'
+                }
+              >
+                {preset}
+              </button>
+            )
+          })}
+        </div>
+      </div>
       <TextField label="Recipient name" autoComplete="name" value={form.recipientName} onChange={set('recipientName')} error={errors.recipientName} required />
       <TextField label="Recipient phone" type="tel" autoComplete="tel" placeholder="077 123 4567" hint="Use 07XXXXXXXX or +947XXXXXXXX." value={form.recipientPhone} onChange={set('recipientPhone')} error={errors.recipientPhone} required />
       <TextField label="Address line 1" autoComplete="address-line1" value={form.addressLine1} onChange={set('addressLine1')} error={errors.addressLine1} required />
