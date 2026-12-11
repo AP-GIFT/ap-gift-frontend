@@ -47,6 +47,7 @@ export async function downloadExport(type, range) {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  // Revoking straight after click() can cancel the download in some browsers; give it a moment first.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
   return Number(response.headers?.['x-export-rows'] ?? 0)
 }
