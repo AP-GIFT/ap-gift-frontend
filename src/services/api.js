@@ -91,6 +91,20 @@ export function toApiError(error) {
   return { status: 0, code: 'CLIENT_ERROR', message: error.message, fieldErrors: [] }
 }
 
+/**
+ * File downloads use responseType "blob", so an error body arrives as a Blob instead of JSON. Read it back into
+ * JSON so the user sees the server's real message rather than a generic one.
+ */
+async function readBlobErrorBody(error) {
+  const body = error?.response?.data
+  if (typeof Blob === 'undefined' || !(body instanceof Blob)) return
+  try {
+    error.response.data = JSON.parse(await body.text())
+  } catch {
+    error.response.data = {}
+  }
+}
+
 api.interceptors.request.use((config) => {
   if (accessToken && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${accessToken}`
@@ -101,6 +115,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+    await readBlobErrorBody(error)
     const original = error.config
     const status = error.response?.status
     if (status === 401 && original && !original.skipAuthRefresh && !original.retriedAfterRefresh && accessToken) {
