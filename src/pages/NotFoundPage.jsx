@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { EmptyState } from '../components/ui'
 import { emptySearchArt } from '../assets/illustrations/index.js'
-
+// error not found
 export default function NotFoundPage() {
   return (
     <EmptyState
