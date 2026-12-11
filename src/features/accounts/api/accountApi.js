@@ -3,6 +3,7 @@ import { api } from '../../../services/api.js'
 // Signed-in user's own account (/api/v1/me/...). The backend identifies the user from the token.
 
 export const fetchMe = () => api.get('/me').then((r) => r.data)
+export const fetchAccountSummary = () => api.get('/me/summary').then((r) => r.data)
 export const updateProfile = (changes) => api.patch('/me', changes).then((r) => r.data)
 export const changePassword = (body) => api.post('/me/password', body)
 
