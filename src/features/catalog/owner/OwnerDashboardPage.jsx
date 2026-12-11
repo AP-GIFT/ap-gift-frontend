@@ -82,12 +82,12 @@ export default function OwnerDashboardPage() {
 
   const { catalog, orders, finance, deliveries, inventory, quotations, designApprovals } = data
   const attention = [
-    { label: 'Custom requests awaiting review', section: quotations, value: quotations.data?.customRequestsAwaitingReview },
-    { label: 'Payments awaiting verification', section: finance, value: finance.data?.paymentsAwaitingVerification },
-    { label: 'Upcoming deliveries', section: deliveries, value: deliveries.data?.upcomingCount },
-    { label: 'Low stock products', section: inventory, value: inventory.data?.lowStockCount },
-    { label: 'Pending design approvals', section: designApprovals, value: designApprovals.data?.pendingDesignApprovals },
-    { label: 'Overdue outsourced jobs', section: quotations, value: quotations.data?.overdueOutsourcedJobs },
+    { label: 'Custom requests awaiting review', to: '/owner/orders?tab=custom', section: quotations, value: quotations.data?.customRequestsAwaitingReview },
+    { label: 'Payments awaiting verification', to: '/owner/payments', section: finance, value: finance.data?.paymentsAwaitingVerification },
+    { label: 'Upcoming deliveries', to: '/owner/delivery', section: deliveries, value: deliveries.data?.upcomingCount },
+    { label: 'Low stock products', to: '/owner/inventory', section: inventory, value: inventory.data?.lowStockCount },
+    { label: 'Pending design approvals', to: '/owner/designs', section: designApprovals, value: designApprovals.data?.pendingDesignApprovals },
+    { label: 'Overdue outsourced jobs', to: '/owner/jobs', section: quotations, value: quotations.data?.overdueOutsourcedJobs },
   ]
 
   return (
@@ -131,13 +131,15 @@ export default function OwnerDashboardPage() {
           <h2 className="text-2xl">Needs Your Attention</h2>
           <ul className="mt-4 divide-y divide-border">
             {attention.map((item) => (
-              <li key={item.label} className="flex items-center justify-between gap-3 py-3 text-small">
-                <span className={ok(item.section) && item.value > 0 ? 'text-rose' : 'text-ink'}>{item.label}</span>
-                {ok(item.section) ? (
-                  <span className="flex size-7 items-center justify-center rounded-full bg-rose-pale text-caption">{item.value}</span>
-                ) : (
-                  <span className="text-caption text-muted">{MODULE_NAMES[item.section.sourceModule]}</span>
-                )}
+              <li key={item.label}>
+                <Link to={item.to} className="flex items-center justify-between gap-3 py-3 text-small hover:underline focus-visible:rounded-input focus-visible:outline-2 focus-visible:outline-rose">
+                  <span className={ok(item.section) && item.value > 0 ? 'text-rose' : 'text-ink'}>{item.label}</span>
+                  {ok(item.section) ? (
+                    <span className="flex size-7 items-center justify-center rounded-full bg-rose-pale text-caption">{item.value}</span>
+                  ) : (
+                    <span className="text-caption text-muted">{MODULE_NAMES[item.section.sourceModule]}</span>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>

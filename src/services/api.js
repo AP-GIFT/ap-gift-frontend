@@ -81,10 +81,18 @@ export function toApiError(error) {
     }
   }
   if (error.request) {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      return {
+        status: 0,
+        code: 'TIMEOUT_ERROR',
+        message: 'The server took too long to respond. Try again in a moment; if this keeps happening, check the backend and database.',
+        fieldErrors: [],
+      }
+    }
     return {
       status: 0,
       code: 'NETWORK_ERROR',
-      message: 'Cannot reach the server. Check your connection and try again.',
+      message: 'Could not get a response from the API. It may be temporarily unavailable; try again in a moment.',
       fieldErrors: [],
     }
   }
@@ -118,7 +126,13 @@ api.interceptors.response.use(
     await readBlobErrorBody(error)
     const original = error.config
     const status = error.response?.status
-    if (status === 401 && original && !original.skipAuthRefresh && !original.retriedAfterRefresh && accessToken) {
+    const method = original?.method?.toLowerCase()
+    if (!error.response && original && ['get', 'head'].includes(method) && !original.retriedAfterNetworkError) {
+      original.retriedAfterNetworkError = true
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      return api(original)
+    }
+    if (status === 401 && original && !original.skipAuthRefresh && !original.retriedAfterRefresh) {
       original.retriedAfterRefresh = true
       try {
         await refreshSession()

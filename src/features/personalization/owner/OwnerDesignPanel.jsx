@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Alert, Button, StatusBadge, TextArea } from '../../../components/ui'
 import { uploadDesignVersion } from '../api/cartApi.js'
 import DesignVersionHistory, { FeedbackList } from '../components/DesignVersionHistory.jsx'
@@ -16,6 +16,7 @@ export default function OwnerDesignPanel({ design, onChange }) {
   const [note, setNote] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const inputId = `design-file-${useId()}`
   const status = DESIGN_STATUS[design.status] ?? { label: design.status, tone: 'neutral' }
   const current = design.versions.find((v) => v.versionNumber === design.currentVersion)
 
@@ -58,11 +59,18 @@ export default function OwnerDesignPanel({ design, onChange }) {
       {design.canUpload ? (
         <form onSubmit={submit} className="mt-5 flex flex-col gap-3">
           {error && <Alert tone="error">{error}</Alert>}
-          <label className="text-label" htmlFor="design-file">{current ? 'Upload a new version' : 'Upload the design'}</label>
-          <input id="design-file" type="file" accept={TYPES.join(',')} onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-small" />
+          <label className="text-label" htmlFor={inputId}>{current ? 'Upload a new version' : 'Upload the design'}</label>
+          <div className="flex flex-wrap items-center gap-3">
+            <input id={inputId} type="file" accept={TYPES.join(',')} onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError(null) }} className="sr-only" />
+            <label htmlFor={inputId} className="inline-flex h-10 cursor-pointer items-center rounded-input border border-rose px-4 text-button text-rose hover:bg-rose-pale focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-rose">
+              Choose image or PDF
+            </label>
+            <span className="min-w-0 break-all text-small text-muted" aria-live="polite">{file?.name ?? 'No file selected'}</span>
+            {file && <button type="button" className="text-small text-rose underline-offset-2 hover:underline" onClick={() => { setFile(null); const input = document.getElementById(inputId); if (input) input.value = '' }}>Remove</button>}
+          </div>
           <p className="text-caption text-muted">PNG, JPG, WebP or PDF, up to 5 MB. Earlier versions are kept.</p>
           <TextArea label="Note for the customer (optional)" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
-          <Button type="submit" loading={busy} className="self-start">Send to Customer</Button>
+          <Button type="submit" loading={busy} disabled={!file} className="self-start">Upload and Send to Customer</Button>
         </form>
       ) : (
         <p className="mt-4 text-small text-muted">

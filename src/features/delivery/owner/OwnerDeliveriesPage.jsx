@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Alert, Button, Card, EmptyState, SelectField, Spinner, StatusBadge, Tabs, TextField } from '../../../components/ui'
 import OwnerHeader, { StatCard } from '../../../components/common/OwnerHeader.jsx'
 import { useRemote } from '../../../hooks/useRemote.js'
@@ -40,8 +40,16 @@ export default function OwnerDeliveriesPage() {
   const [filters, setFilters] = useState({ q: '', date: '', courierId: '', status: '' })
   const [query, setQuery] = useState(filters)
   const [page, setPage] = useState(0)
-  const [open, setOpen] = useState(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const open = searchParams.get('order')
   const couriers = useRemote(fetchCouriers, 'couriers')
+
+  function setOpen(reference) {
+    const next = new URLSearchParams(searchParams)
+    if (reference) next.set('order', reference)
+    else next.delete('order')
+    setSearchParams(next, { replace: true })
+  }
 
   useEffect(() => {
     const t = setTimeout(() => { setPage(0); setQuery(filters) }, 300)
@@ -107,7 +115,7 @@ export default function OwnerDeliveriesPage() {
         </p>
       </div>
       {open && (
-        <DeliveryDetailDialog reference={open} couriers={couriers.data ?? []} onClose={() => setOpen(null)}
+        <DeliveryDetailDialog key={open} reference={open} couriers={couriers.data ?? []} onClose={() => setOpen(null)}
           onChanged={list.reload} />
       )}
     </div>

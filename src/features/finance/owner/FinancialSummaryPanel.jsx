@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { Link } from 'react-router'
 import { Alert, Card, Spinner, TextField } from '../../../components/ui'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatMoney } from '../../../utils/format.js'
@@ -60,7 +61,7 @@ export default function FinancialSummaryPanel() {
               ['Orders with complete actual costing', s.orderProfit.completeOrders],
               ['Actual profit (complete orders)', m(s.orderProfit.actualProfit)],
               ['Actual margin', percent(s.orderProfit.actualMarginPercent)],
-              ['Orders with incomplete costing', s.orderProfit.incompleteOrders],
+              ['Orders with incomplete costing', <Link className="text-rose underline-offset-2 hover:underline" to="/owner/reports?tab=order-profit#incomplete-costing">{s.orderProfit.incompleteOrders} · View orders</Link>],
             ]} />
             <Block title="Money in and out (not profit)" rows={[
               ['Money in (customer payments)', m(s.cash.moneyIn)],

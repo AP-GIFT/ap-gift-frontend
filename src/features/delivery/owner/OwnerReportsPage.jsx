@@ -1,5 +1,5 @@
-import { Fragment, useState } from 'react'
-import { Link } from 'react-router'
+import { Fragment, useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { Alert, Button, Card, EmptyState, Spinner, StatusBadge, Tabs, TextField } from '../../../components/ui'
 import OwnerHeader from '../../../components/common/OwnerHeader.jsx'
 import { useRemote } from '../../../hooks/useRemote.js'
@@ -21,11 +21,29 @@ export default function OwnerReportsPage() {
   const today = todayInColombo()
   const [range, setRange] = useState({ from: `${today.slice(0, 8)}01`, to: today })
   const [draft, setDraft] = useState(range)
-  const [tab, setTab] = useState('sales')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const [tab, setTab] = useState(TABS.some((t) => t.value === requestedTab) ? requestedTab : 'sales')
   const [exporting, setExporting] = useState({ busy: false, error: null })
   const key = `${range.from}_${range.to}`
   const financial = useRemote(() => fetchReport('financial', range), `fin-${key}`)
   const report = useRemote(() => (tab === 'financial' ? Promise.resolve(null) : fetchReport(tab, range)), `${tab}-${key}`)
+
+  useEffect(() => {
+    if (tab === 'order-profit' && report.data && window.location.hash === '#incomplete-costing') {
+      document.getElementById('incomplete-costing')?.scrollIntoView({ block: 'start' })
+    }
+  }, [tab, report.data])
+
+  function changeTab(value) {
+    setTab(value)
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (value === 'sales') next.delete('tab')
+      else next.set('tab', value)
+      return next
+    })
+  }
 
   async function exportReport() {
     setExporting({ busy: true, error: null })
@@ -55,16 +73,16 @@ export default function OwnerReportsPage() {
         </form>
       </Card>
       {financial.error && <Alert className="mt-4" tone="error">{financial.error.message}</Alert>}
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         {(financial.data?.figures ?? Array(6).fill(null)).map((f, i) => (
-          <div key={f?.key ?? i} className="rounded-card border border-border bg-surface p-4">
+          <div key={f?.key ?? i} className="min-w-0 rounded-card border border-border bg-surface p-4">
             <p className="text-small text-muted">{f?.label ?? '…'}</p>
-            <p className="mt-3 text-2xl font-medium">{f ? m(f.amount) : ''}</p>
+            <p className="mt-3 break-words text-xl font-medium tabular-nums xl:text-2xl">{f ? m(f.amount) : ''}</p>
             <p className="mt-2 text-caption text-muted">{f?.basis}</p>
           </div>
         ))}
       </div>
-      <Tabs className="mt-6" tabs={TABS} value={tab} onChange={setTab} label="Report types" />
+      <Tabs className="mt-6" tabs={TABS} value={tab} onChange={changeTab} label="Report types" />
       <div className="mt-4">
         {tab === 'financial' ? <FinancialTab report={financial.data} />
           : report.error ? <Alert tone="error">{report.error.message}</Alert>
@@ -233,14 +251,14 @@ function FinancialTab({ report }) {
             ['Receipts awaiting verification', s.customers.awaitingVerification],
           ]} />
         </Panel>
-        <Panel title="Direct order profit" subtitle="Not business net profit">
+        <Panel title="Direct order profit" subtitle="Confirmed orders only · not business net profit">
           <Rows rows={[
             ['Orders', s.orderProfit.orders],
             ['Sales value', m(s.orderProfit.salesValue)],
             ['Estimated direct costs', m(s.orderProfit.estimatedCost)],
             ['Estimated profit', `${m(s.orderProfit.estimatedProfit)} (${percent(s.orderProfit.estimatedMarginPercent)})`],
             ['Actual profit (complete orders)', `${m(s.orderProfit.actualProfit)} (${percent(s.orderProfit.actualMarginPercent)})`],
-            ['Orders with incomplete costing', s.orderProfit.incompleteOrders],
+            ['Orders with incomplete costing', <Link className="text-rose underline-offset-2 hover:underline" to="/owner/reports?tab=order-profit#incomplete-costing">{s.orderProfit.incompleteOrders} · View orders</Link>],
           ]} />
         </Panel>
         <Panel title="Suppliers and service providers">
@@ -270,21 +288,25 @@ function FinancialTab({ report }) {
 }
 
 function ProfitTab({ r }) {
+  const rows = [...r.rows].sort((a, b) => Number(a.actualComplete) - Number(b.actualComplete))
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[['Sales value', m(r.salesValue)], ['Estimated profit', `${m(r.estimatedProfit)} · ${percent(r.estimatedMarginPercent)}`],
-          ['Actual profit', `${m(r.actualProfit)} · ${percent(r.actualMarginPercent)}`], ['Incomplete costing', `${r.incompleteOrders} of ${r.orders}`]]
+          ['Actual profit', `${m(r.actualProfit)} · ${percent(r.actualMarginPercent)}`]]
           .map(([k, v]) => <div key={k} className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">{k}</p><p className="mt-2 text-2xl font-medium">{v}</p></div>)}
+        <div className="rounded-card border border-border bg-surface p-4"><p className="text-small text-muted">Incomplete costing</p><Link to="#incomplete-costing" className="mt-2 inline-block text-2xl font-medium text-rose hover:underline">{r.incompleteOrders} of {r.orders}</Link></div>
       </div>
-      <Card className="mt-4 overflow-x-auto p-0">
+      <div id="incomplete-costing" className="mt-4 scroll-mt-6">
+        <p className="mb-2 text-small text-muted">Open an order to review its costing panel. Expand each missing item for the reason, or use the full explanation on the order page.</p>
+      <Card className="overflow-x-auto p-0">
         {r.rows.length === 0 ? <div className="p-6"><EmptyState title="No confirmed orders in this period" /></div> : (
           <table className="w-full min-w-[900px] text-left text-small">
             <thead className="bg-rose-pale text-label">
               <tr>{['Order', 'Confirmed', 'Sales value', 'Estimated cost', 'Estimated profit', 'Actual profit', 'Margin', 'Costing'].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {r.rows.map((o) => (
+              {rows.map((o) => (
                 <tr key={o.orderReference} className="border-t border-border">
                   <td className="px-4 py-3"><Link className="text-rose hover:underline" to={`/owner/orders/${o.orderReference}`}>{o.orderReference}</Link></td>
                   <td className="px-4 py-3">{formatDate(o.confirmedOn)}</td>
@@ -295,7 +317,12 @@ function ProfitTab({ r }) {
                   <td className="px-4 py-3">{percent(o.actualComplete ? o.actualMarginPercent : o.estimatedMarginPercent)}</td>
                   <td className="px-4 py-3">
                     {o.actualComplete ? <StatusBadge tone="success">Complete</StatusBadge>
-                      : <span title={o.missing.join('\n')}><StatusBadge tone="warning">{o.missing.length} missing</StatusBadge></span>}
+                      : <details className="min-w-32">
+                        <summary className="cursor-pointer list-none"><StatusBadge tone="warning">{o.missing.length} missing · View</StatusBadge></summary>
+                        <ul className="mt-2 min-w-56 list-disc space-y-1 pl-4 text-caption text-muted">
+                          {o.missing.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
+                      </details>}
                   </td>
                 </tr>
               ))}
@@ -303,6 +330,7 @@ function ProfitTab({ r }) {
           </table>
         )}
       </Card>
+      </div>
       <Notes notes={r.notes} reconciliation={r.reconciliation} />
     </>
   )

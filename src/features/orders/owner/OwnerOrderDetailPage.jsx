@@ -98,7 +98,9 @@ export default function OwnerOrderDetailPage() {
       {actionError && <Alert tone="error" className="mt-4">{actionError.message}</Alert>}
       {order.orderType === 'CUSTOM' && ['SUBMITTED', 'UNDER_REVIEW', 'AWAITING_CUSTOMER_ACCEPTANCE'].includes(order.status) && (
         <Alert tone="info" className="mt-4" title="Quotation required">
-          This request is confirmed only after the customer accepts a quotation (review it under Quotation). No stock is reserved and no payment is due until then.
+          {order.status === 'AWAITING_CUSTOMER_ACCEPTANCE'
+            ? 'The quotation has been sent. The order and its sales total are confirmed after the customer accepts it; profit will be available then. No stock is reserved and no payment is due yet.'
+            : 'This request is confirmed only after the customer accepts a quotation (review it under Quotation). No stock is reserved and no payment is due until then.'}
         </Alert>
       )}
 
@@ -170,11 +172,12 @@ export default function OwnerOrderDetailPage() {
             <h2 className="text-2xl">Quotation</h2>
             <p className="mt-2 text-small text-muted">
               {order.quotationReference ? `Accepted quotation ${order.quotationReference}.`
-                : order.orderType === 'CUSTOM' ? 'Review the request, prepare and send the quotation.' : 'Not applicable for standard orders.'}
+                : order.status === 'AWAITING_CUSTOMER_ACCEPTANCE' ? 'Quotation sent; waiting for the customer to accept it.'
+                  : order.orderType === 'CUSTOM' ? 'Review the request, prepare and send the quotation.' : 'Not applicable for standard orders.'}
             </p>
             {order.orderType === 'CUSTOM' && (
               <Link to="quotation" relative="path" className="mt-3 inline-flex h-10 items-center rounded-input border border-rose px-4 text-button text-rose">
-                {order.quotationReference ? 'View Quotations' : 'Review and Quote'}
+                {order.quotationReference || order.status === 'AWAITING_CUSTOMER_ACCEPTANCE' ? 'View Quotation' : 'Review and Quote'}
               </Link>
             )}
           </Card>

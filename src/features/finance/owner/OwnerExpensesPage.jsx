@@ -21,7 +21,7 @@ import { amountProblem, newIdempotencyKey, receiptProblem } from '../utils/payme
 const blank = () => ({ expenseDate: todayInColombo(), categoryId: '', payee: '', amount: '', paymentMethod: 'CASH', orderReference: '', externalReference: '', notes: '', reason: '' })
 
 /** Add or correct an expense. Corrections need a reason and are kept in the history; duplicates are confirmed. */
-function ExpenseFormDialog({ open, expense, categories, onClose, onSaved }) {
+function ExpenseFormDialog({ open, expense, orderReference, categories, onClose, onSaved }) {
   const [form, setForm] = useState(blank())
   const [key, setKey] = useState(null)
   const [duplicate, setDuplicate] = useState(null)
@@ -38,7 +38,7 @@ function ExpenseFormDialog({ open, expense, categories, onClose, onSaved }) {
       expenseDate: expense.expenseDate, categoryId: String(expense.categoryId), payee: expense.payee, amount: expense.amount,
       paymentMethod: expense.paymentMethod, orderReference: expense.orderReference ?? '', externalReference: expense.externalReference ?? '',
       notes: expense.notes ?? '', reason: '',
-    } : blank())
+    } : { ...blank(), orderReference })
   }
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setDuplicate(null) }
   const options = [{ value: '', label: 'Choose a category' }, ...categories
@@ -207,7 +207,7 @@ function CategoriesDialog({ open, categories, onClose, onChanged }) {
 /** A12 Expense Management: filters, list with totals, add/edit/void, receipts, categories. */
 export default function OwnerExpensesPage() {
   const [params, setParams] = useSearchParams()
-  const f = Object.fromEntries(['from', 'to', 'categoryId', 'status', 'kind', 'q', 'page'].map((k) => [k, params.get(k) ?? '']))
+  const f = Object.fromEntries(['from', 'to', 'categoryId', 'status', 'kind', 'q', 'orderReference', 'page'].map((k) => [k, params.get(k) ?? '']))
   const page = Number(f.page || 0)
   const list = useRemote(() => fetchExpenses({ ...f, page, size: 10 }), params.toString())
   const cats = useRemote(() => fetchExpenseCategories(), 'categories')
@@ -244,10 +244,19 @@ export default function OwnerExpensesPage() {
         <SelectField label="Status" value={f.status} onChange={(e) => setParam({ status: e.target.value })} options={[{ value: '', label: 'Active and voided' }, { value: 'ACTIVE', label: 'Active' }, { value: 'VOIDED', label: 'Voided' }]} />
       </form>
 
+      {f.orderReference && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-small">
+          <p>
+            Expenses for <Link className="font-semibold text-rose underline" to={`/owner/orders/${encodeURIComponent(f.orderReference)}`}>{f.orderReference}</Link>
+          </p>
+          <button type="button" className="py-1 text-rose underline" onClick={() => setParam({ orderReference: '' })}>Clear order filter</button>
+        </div>
+      )}
       {list.error && <Alert tone="error" className="mt-4">{list.error.message}</Alert>}
       {data && <p className="mt-4 text-small">Total of active expenses shown: <span className="font-semibold">{formatMoney(data.activeTotal)}</span> · {data.page.totalElements} record(s)</p>}
       {!data ? <Spinner label="Loading expenses" /> : data.page.content.length === 0 ? (
-        <EmptyState className="mt-4" title="No expenses match" description="Add rent, utilities, packaging and other business expenses here." />
+        <EmptyState className="mt-4" title="No expenses match"
+          description={f.orderReference ? 'Use Add Expense to record a direct cost for this order.' : 'Add rent, utilities, packaging and other business expenses here.'} />
       ) : (
         <div className="mt-3 overflow-x-auto rounded-card border border-border bg-surface">
           <table className="w-full min-w-[980px] text-small">
@@ -284,7 +293,7 @@ export default function OwnerExpensesPage() {
         <p className="mt-1">An expense linked to an order is counted once, as a direct cost of that order. Supplier purchases and outsourced job costs are recorded under Payments and are not expenses.</p>
       </div>
 
-      <ExpenseFormDialog open={dialog?.type === 'form'} expense={dialog?.expense} categories={categories} onClose={() => setDialog(null)}
+      <ExpenseFormDialog open={dialog?.type === 'form'} expense={dialog?.expense} orderReference={f.orderReference} categories={categories} onClose={() => setDialog(null)}
         onSaved={(saved) => { reloadAll(); setDialog({ type: 'detail', id: saved.expense.id }) }} />
       <ExpenseDetailDialog key={dialog?.type === 'detail' ? dialog.id : 'none'} id={dialog?.type === 'detail' ? dialog.id : null} categories={categories}
         onClose={() => setDialog(null)} onEdit={(e) => setDialog({ type: 'form', expense: e })} onChanged={reloadAll} />

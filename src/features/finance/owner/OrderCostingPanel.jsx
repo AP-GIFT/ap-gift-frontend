@@ -1,10 +1,58 @@
 import { Alert, Spinner, StatusBadge } from '../../../components/ui'
+import { Link } from 'react-router'
+import { PATHS } from '../../../constants/routes.js'
 import { useRemote } from '../../../hooks/useRemote.js'
 import { formatMoney } from '../../../utils/format.js'
 import { fetchOrderCosting } from '../api/financeApi.js'
 import { COST_STATUS, percent } from '../utils/financeFormat.js'
 
 const money = (v) => (v == null ? '—' : formatMoney(v))
+
+function costLink(component, status, orderReference) {
+  switch (component) {
+    case 'GOODS':
+      return ['Open inventory', '/owner/inventory']
+    case 'OUTSOURCED':
+      return ['Manage order jobs', `/owner/jobs?${new URLSearchParams({ order: orderReference })}`]
+    case 'COURIER':
+      if (status === 'NOT_APPLICABLE') return null
+      return ['Open delivery details', `${PATHS.OWNER_DELIVERY}?${new URLSearchParams({ order: orderReference })}`]
+    case 'DIRECT_EXPENSES':
+      return ['Manage linked expenses', `/owner/expenses?${new URLSearchParams({ orderReference })}`]
+    default:
+      return null
+  }
+}
+
+function CostComponent({ component, orderReference }) {
+  const status = COST_STATUS[component.status] ?? { label: component.status, tone: 'neutral' }
+  const link = costLink(component.component, component.status, orderReference)
+
+  return (
+    <li className="flex min-w-0 flex-col gap-3 rounded-input border border-border bg-surface p-3 text-small">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className="font-semibold [overflow-wrap:anywhere]">{component.label}</h3>
+        <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+      </div>
+      <p className="text-caption text-muted">{component.source}</p>
+      <dl className="grid grid-cols-2 gap-3 tabular-nums [overflow-wrap:anywhere]">
+        <div>
+          <dt className="text-caption text-muted">Estimated</dt>
+          <dd>{money(component.estimated)}</dd>
+        </div>
+        <div>
+          <dt className="text-caption text-muted">Actual</dt>
+          <dd className="font-semibold">{money(component.actual)}</dd>
+        </div>
+      </dl>
+      {link && (
+        <Link className="mt-auto w-fit py-1 font-semibold text-rose underline underline-offset-4" to={link[1]}>
+          {link[0]}
+        </Link>
+      )}
+    </li>
+  )
+}
 
 /**
  * Owner-only order costing and profit panel (A04 / A05). Estimated and actual figures are shown side by side and
@@ -14,7 +62,7 @@ export default function OrderCostingPanel({ orderReference, refreshKey = 0 }) {
   const remote = useRemote(() => fetchOrderCosting(orderReference), `${orderReference}#${refreshKey}`)
   const c = remote.data
   return (
-    <section className="rounded-card bg-cream p-5" aria-labelledby="costing-title">
+    <section className="@container min-w-0 rounded-card bg-cream p-5" aria-labelledby="costing-title">
       <p className="text-caption font-semibold uppercase">Owner only / not shared</p>
       <h2 id="costing-title" className="mt-1 text-2xl">Order costing and profit</h2>
       {remote.error && <Alert tone="error" className="mt-3">{remote.error.message}</Alert>}
@@ -25,28 +73,19 @@ export default function OrderCostingPanel({ orderReference, refreshKey = 0 }) {
             <dd className="text-right font-semibold">{c.sales ? formatMoney(c.sales.salesValue) : 'Not confirmed yet'}</dd>
             {c.sales && Number(c.sales.refunds) > 0 && (<><dt className="text-muted">Refunds deducted</dt><dd className="text-right">−{formatMoney(c.sales.refunds)}</dd></>)}
           </dl>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[360px] text-small">
-              <caption className="sr-only">Direct order costs</caption>
-              <thead className="text-left text-muted">
-                <tr><th className="py-1 pr-2 font-normal">Cost</th><th className="py-1 pr-2 text-right font-normal">Estimated</th><th className="py-1 pr-2 text-right font-normal">Actual</th><th className="py-1 font-normal">Status</th></tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {c.components.map((k) => {
-                  const s = COST_STATUS[k.status] ?? { label: k.status, tone: 'neutral' }
-                  return (
-                    <tr key={k.component}>
-                      <td className="py-2 pr-2">{k.label}<span className="block text-caption text-muted">{k.source}</span></td>
-                      <td className="py-2 pr-2 text-right">{money(k.estimated)}</td>
-                      <td className="py-2 pr-2 text-right">{money(k.actual)}</td>
-                      <td className="py-2"><StatusBadge tone={s.tone}>{s.label}</StatusBadge></td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-          <dl className="mt-4 grid grid-cols-3 gap-2 text-small">
+          {!c.sales && (
+            <Alert className="mt-3" tone="warning" title="Profit needs a confirmed sales total">
+              {c.orderType === 'CUSTOM'
+                ? <>Review and send the quotation, then profit becomes available after the customer accepts it. <Link className="font-semibold underline" to={`/owner/orders/${encodeURIComponent(orderReference)}/quotation`}>Open this order’s quotation</Link>.</>
+                : 'Confirm the order total first. You can still review the cost estimates below.'}
+            </Alert>
+          )}
+          <ul className="mt-3 grid gap-2 @lg:grid-cols-2" aria-label="Direct order costs">
+            {c.components.map((component) => (
+              <CostComponent key={component.component} component={component} orderReference={c.orderReference} />
+            ))}
+          </ul>
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-small [overflow-wrap:anywhere]">
             <dt className="text-muted" />
             <dd className="text-right text-muted">Estimated</dd>
             <dd className="text-right text-muted">Actual</dd>
