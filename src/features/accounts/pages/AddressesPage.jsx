@@ -69,7 +69,12 @@ export default function AddressesPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl">Saved Addresses</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-2xl">Saved Addresses</h2>
+          <StatusBadge tone={state.items.length >= MAX_ADDRESSES ? 'warning' : 'neutral'}>
+            {state.items.length} / {MAX_ADDRESSES} saved
+          </StatusBadge>
+        </div>
         <Button onClick={() => setEditing('new')} disabled={state.items.length >= MAX_ADDRESSES}>
           Add New Address
         </Button>
